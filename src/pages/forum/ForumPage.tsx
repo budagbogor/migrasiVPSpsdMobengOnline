@@ -81,6 +81,24 @@ export default function ForumPage() {
         },
     });
 
+    // Delete Thread Mutation
+    const deleteThread = useMutation({
+        mutationFn: async (threadId: string) => {
+            const { error } = await supabase
+                .from("forum_threads")
+                .delete()
+                .eq("id", threadId);
+            if (error) throw error;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["forum-threads"] });
+            toast({ title: "Sukses", description: "Topik berhasil dihapus" });
+        },
+        onError: (error: any) => {
+            toast({ title: "Error", description: error.message, variant: "destructive" });
+        },
+    });
+
     // Seed Categories
     const seedCategories = async () => {
         const defaultCategories = [
