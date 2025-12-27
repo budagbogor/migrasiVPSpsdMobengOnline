@@ -11,9 +11,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, Building, Tag, Layers, Loader2, Search, Car, Disc } from "lucide-react";
 import VehicleData from "./VehicleData";
 import ManageTires from "./admin/ManageTires";
+import ManageForumCategories from "./admin/ManageForumCategories";
+import { Plus, Edit, Trash2, Building, Tag, Layers, Loader2, Search, Car, Disc, MessageSquare } from "lucide-react";
 
 interface MasterDataItem {
   id: string;
@@ -21,7 +22,7 @@ interface MasterDataItem {
 }
 
 type GenericDataType = "branches" | "complaint_categories" | "sub_categories";
-type DataType = GenericDataType | "vehicles" | "tires";
+type DataType = GenericDataType | "vehicles" | "tires" | "forum_categories";
 
 const GENERIC_TABS: GenericDataType[] = ["branches", "complaint_categories", "sub_categories"];
 
@@ -226,6 +227,10 @@ export default function MasterData() {
             <Disc className="w-4 h-4" />
             Ban
           </TabsTrigger>
+          <TabsTrigger value="forum_categories" className="flex items-center gap-2">
+            <MessageSquare className="w-4 h-4" />
+            Kategori Forum
+          </TabsTrigger>
         </TabsList>
 
         {GENERIC_TABS.includes(activeTab as GenericDataType) && (
@@ -311,6 +316,10 @@ export default function MasterData() {
 
         <TabsContent value="tires" className="mt-6">
           <ManageTires isEmbedded={true} />
+        </TabsContent>
+
+        <TabsContent value="forum_categories" className="mt-6">
+          <ManageForumCategories isEmbedded={true} />
         </TabsContent>
       </Tabs >
 

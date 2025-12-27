@@ -291,578 +291,692 @@ export type Database = {
         }
         Relationships: []
       }
-      password_reset_attempts: {
+      forum_categories: {
         Row: {
-          created_at: string
-          email: string
-          id: string
-          ip_address: string | null
-        }
-        Insert: {
-          created_at?: string
-          email: string
-          id?: string
-          ip_address?: string | null
-        }
-        Update: {
-          created_at?: string
-          email?: string
-          id?: string
-          ip_address?: string | null
-        }
-        Relationships: []
-      }
-      profiles: {
-        Row: {
-          branch: string | null
-          created_at: string
-          email: string | null
           id: string
           name: string
-          nik: string | null
-          updated_at: string
-        }
-        Insert: {
-          branch?: string | null
-          created_at?: string
-          email?: string | null
-          id: string
-          name: string
-          nik?: string | null
-          updated_at?: string
-        }
-        Update: {
-          branch?: string | null
-          created_at?: string
-          email?: string | null
-          id?: string
-          name?: string
-          nik?: string | null
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      sub_categories: {
-        Row: {
-          created_at: string
-          id: string
-          name: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          name: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          name?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      technical_reports: {
-        Row: {
-          complaint_id: string
-          conclusion: string
-          created_at: string
-          created_by: string
-          damage_analysis: string
-          estimated_cost: number | null
-          id: string
-          media_attachments: Json | null
-          pic_name: string
-          problem_parts: string | null
-          recommendation: string | null
-          repair_method: string
-          updated_at: string
-        }
-        Insert: {
-          complaint_id: string
-          conclusion: string
-          created_at?: string
-          created_by: string
-          damage_analysis: string
-          estimated_cost?: number | null
-          id?: string
-          media_attachments?: Json | null
-          pic_name: string
-          problem_parts?: string | null
-          recommendation?: string | null
-          repair_method: string
-          updated_at?: string
-        }
-        Update: {
-          complaint_id?: string
-          conclusion?: string
-          created_at?: string
-          created_by?: string
-          damage_analysis?: string
-          estimated_cost?: number | null
-          id?: string
-          media_attachments?: Json | null
-          pic_name?: string
-          problem_parts?: string | null
-          recommendation?: string | null
-          repair_method?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "technical_reports_complaint_id_fkey"
-            columns: ["complaint_id"]
-            isOneToOne: true
-            referencedRelation: "complaints"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      transmission_types: {
-        Row: {
-          created_at: string
-          id: string
-          name: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          name: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          name?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      user_roles: {
-        Row: {
-          created_at: string
-          id: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
-      social_complaints: {
-        Row: {
-          id: string
-          channel: string
-          username: string
-          link: string | null
-          datetime: string
-          complain_category: string
-          complain_summary: string
-          original_complain_text: string
-          contact_status: 'Sulit Dihubungi' | 'Berhasil Dihubungi' | 'Belum Dicoba'
-          viral_risk: 'Normal' | 'Potensi Viral'
-          follow_up_note: string | null
-          status: 'Open' | 'Monitoring' | 'Closed'
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          channel: string
-          username: string
-          link?: string | null
-          datetime?: string
-          complain_category: string
-          complain_summary: string
-          original_complain_text: string
-          contact_status?: 'Sulit Dihubungi' | 'Berhasil Dihubungi' | 'Belum Dicoba'
-          viral_risk?: 'Normal' | 'Potensi Viral'
-          follow_up_note?: string | null
-          status?: 'Open' | 'Monitoring' | 'Closed'
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          channel?: string
-          username?: string
-          link?: string | null
-          datetime?: string
-          complain_category?: string
-          complain_summary?: string
-          original_complain_text?: string
-          contact_status?: 'Sulit Dihubungi' | 'Berhasil Dihubungi' | 'Belum Dicoba'
-          viral_risk?: 'Normal' | 'Potensi Viral'
-          follow_up_note?: string | null
-          status?: 'Open' | 'Monitoring' | 'Closed'
-          created_at?: string
-        }
-        Relationships: []
-      }
-      tire_brands: {
-        Row: {
-          id: string
           slug: string
-          name: string
-          country: string | null
-          logo: string | null
-          tier: 'premium' | 'mid' | 'budget' | null
           description: string | null
+          icon: string | null
           created_at: string
         }
         Insert: {
           id?: string
+          name: string
           slug: string
-          name: string
-          country?: string | null
-          logo?: string | null
-          tier?: 'premium' | 'mid' | 'budget' | null
           description?: string | null
+          icon?: string | null
           created_at?: string
         }
         Update: {
           id?: string
+          name?: string
           slug?: string
-          name?: string
-          country?: string | null
-          logo?: string | null
-          tier?: 'premium' | 'mid' | 'budget' | null
           description?: string | null
+          icon?: string | null
           created_at?: string
         }
         Relationships: []
       }
-      tire_products: {
+      forum_threads: {
         Row: {
           id: string
-          brand_id: string
-          name: string
-          sizes: string[] | null
-          types: string[] | null
-          price_min: number | null
-          price_max: number | null
-          features: string[] | null
-          rating: number | null
-          warranty: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          brand_id: string
-          name: string
-          sizes?: string[] | null
-          types?: string[] | null
-          price_min?: number | null
-          price_max?: number | null
-          features?: string[] | null
-          rating?: number | null
-          warranty?: string | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          brand_id?: string
-          name?: string
-          sizes?: string[] | null
-          types?: string[] | null
-          price_min?: number | null
-          price_max?: number | null
-          features?: string[] | null
-          rating?: number | null
-          warranty?: string | null
-          created_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tire_products_brand_id_fkey"
-            columns: ["brand_id"]
-            isOneToOne: false
-            referencedRelation: "tire_brands"
-            referencedColumns: ["id"]
-          }
-        ]
-      }
-      wiper_specifications: {
-        Row: {
-          id: string
-          brand: string
-          model: string
-          year_start: number
-          year_end: number | null
-          notes: string | null
+          title: string
+          content: string
+          category_id: string
+          author_id: string
+          is_pinned: boolean | null
+          is_resolved: boolean | null
+          view_count: number | null
           created_at: string
           updated_at: string
         }
         Insert: {
           id?: string
-          brand: string
-          model: string
-          year_start: number
-          year_end?: number | null
-          notes?: string | null
+          title: string
+          content: string
+          category_id: string
+          author_id: string
+          is_pinned?: boolean | null
+          is_resolved?: boolean | null
+          view_count?: number | null
           created_at?: string
           updated_at?: string
         }
         Update: {
           id?: string
-          brand?: string
-          model?: string
-          year_start?: number
-          year_end?: number | null
-          notes?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      wiper_sizes: {
-        Row: {
-          id: string
-          specification_id: string
-          position: "kiri" | "kanan" | "belakang"
-          size_inch: number
-          blade_brand: string | null
-          part_code: string | null
-          stock: number | null
-          price: number | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          specification_id: string
-          position: "kiri" | "kanan" | "belakang"
-          size_inch: number
-          blade_brand?: string | null
-          part_code?: string | null
-          stock?: number | null
-          price?: number | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          specification_id?: string
-          position?: "kiri" | "kanan" | "belakang"
-          size_inch?: number
-          blade_brand?: string | null
-          part_code?: string | null
-          stock?: number | null
-          price?: number | null
+          title?: string
+          content?: string
+          category_id?: string
+          author_id?: string
+          is_pinned?: boolean | null
+          is_resolved?: boolean | null
+          view_count?: number | null
           created_at?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "wiper_sizes_specification_id_fkey"
-            columns: ["specification_id"]
+            foreignKeyName: "forum_threads_category_id_fkey"
+            columns: ["category_id"]
             isOneToOne: false
-            referencedRelation: "wiper_specifications"
+            referencedRelation: "forum_categories"
             referencedColumns: ["id"]
           }
         ]
       }
-      vehicle_specifications: {
+      forum_posts: {
         Row: {
           id: string
-          brand_id: string
-          model_id: string
-          variant_name: string
-          year_start: number
-          year_end: number | null
-          engine_type: string | null
-          engine_oil_capacity: string | null
-          engine_oil_type: string | null
-          transmission_oil_capacity: string | null
-          transmission_oil_type: string | null
-          power_steering_oil_capacity: string | null
-          power_steering_oil_type: string | null
-          brake_oil_type: string | null
-          radiator_coolant_capacity: string | null
-          radiator_coolant_type: string | null
-          ac_freon_capacity: string | null
-          ac_freon_type: string | null
-          tire_size_front: string | null
-          tire_size_rear: string | null
-          tire_pressure_front: string | null
-          tire_pressure_rear: string | null
-          battery_type: string | null
-          wiper_size_driver: string | null
-          wiper_size_passenger: string | null
-          wiper_size_rear: string | null
-          spark_plug_type: string | null
-          air_filter_type: string | null
-          cabin_filter_type: string | null
-          fuel_filter_type: string | null
-          oil_filter_type: string | null
-          brake_pad_front_type: string | null
-          brake_pad_rear_type: string | null
-          brake_disc_front_type: string | null
-          brake_disc_rear_type: string | null
-          shock_depan_recommended_brands: string | null
-          shock_belakang_recommended_brands: string | null
-          rack_end_recommended_brands: string | null
-          tie_rod_recommended_brands: string | null
-          link_stabilizer_recommended_brands: string | null
-          lower_arm_recommended_brands: string | null
-          upper_arm_recommended_brands: string | null
-          upper_support_recommended_brands: string | null
+          thread_id: string
+          content: string
+          author_id: string
+          parent_id: string | null
+          is_solution: boolean | null
           created_at: string
           updated_at: string
-          created_by: string | null
         }
         Insert: {
           id?: string
-          brand_id: string
-          model_id: string
-          variant_name: string
-          year_start: number
-          year_end?: number | null
-          engine_type?: string | null
-          engine_oil_capacity?: string | null
-          engine_oil_type?: string | null
-          transmission_oil_capacity?: string | null
-          transmission_oil_type?: string | null
-          power_steering_oil_capacity?: string | null
-          power_steering_oil_type?: string | null
-          brake_oil_type?: string | null
-          radiator_coolant_capacity?: string | null
-          radiator_coolant_type?: string | null
-          ac_freon_capacity?: string | null
-          ac_freon_type?: string | null
-          tire_size_front?: string | null
-          tire_size_rear?: string | null
-          tire_pressure_front?: string | null
-          tire_pressure_rear?: string | null
-          battery_type?: string | null
-          wiper_size_driver?: string | null
-          wiper_size_passenger?: string | null
-          wiper_size_rear?: string | null
-          spark_plug_type?: string | null
-          air_filter_type?: string | null
-          cabin_filter_type?: string | null
-          fuel_filter_type?: string | null
-          oil_filter_type?: string | null
-          brake_pad_front_type?: string | null
-          brake_pad_rear_type?: string | null
-          brake_disc_front_type?: string | null
-          brake_disc_rear_type?: string | null
-          shock_depan_recommended_brands?: string | null
-          shock_belakang_recommended_brands?: string | null
-          rack_end_recommended_brands?: string | null
-          tie_rod_recommended_brands?: string | null
-          link_stabilizer_recommended_brands?: string | null
-          lower_arm_recommended_brands?: string | null
-          upper_arm_recommended_brands?: string | null
-          upper_support_recommended_brands?: string | null
+          thread_id: string
+          content: string
+          author_id: string
+          parent_id?: string | null
+          is_solution?: boolean | null
           created_at?: string
           updated_at?: string
-          created_by?: string | null
         }
         Update: {
           id?: string
-          brand_id?: string
-          model_id?: string
-          variant_name?: string
-          year_start?: number
-          year_end?: number | null
-          engine_type?: string | null
-          engine_oil_capacity?: string | null
-          engine_oil_type?: string | null
-          transmission_oil_capacity?: string | null
-          transmission_oil_type?: string | null
-          power_steering_oil_capacity?: string | null
-          power_steering_oil_type?: string | null
-          brake_oil_type?: string | null
-          radiator_coolant_capacity?: string | null
-          radiator_coolant_type?: string | null
-          ac_freon_capacity?: string | null
-          ac_freon_type?: string | null
-          tire_size_front?: string | null
-          tire_size_rear?: string | null
-          tire_pressure_front?: string | null
-          tire_pressure_rear?: string | null
-          battery_type?: string | null
-          wiper_size_driver?: string | null
-          wiper_size_passenger?: string | null
-          wiper_size_rear?: string | null
-          spark_plug_type?: string | null
-          air_filter_type?: string | null
-          cabin_filter_type?: string | null
-          fuel_filter_type?: string | null
-          oil_filter_type?: string | null
-          brake_pad_front_type?: string | null
-          brake_pad_rear_type?: string | null
-          brake_disc_front_type?: string | null
-          brake_disc_rear_type?: string | null
-          shock_depan_recommended_brands?: string | null
-          shock_belakang_recommended_brands?: string | null
-          rack_end_recommended_brands?: string | null
-          tie_rod_recommended_brands?: string | null
-          link_stabilizer_recommended_brands?: string | null
-          lower_arm_recommended_brands?: string | null
-          upper_arm_recommended_brands?: string | null
-          upper_support_recommended_brands?: string | null
+          thread_id?: string
+          content?: string
+          author_id?: string
+          parent_id?: string | null
+          is_solution?: boolean | null
           created_at?: string
           updated_at?: string
-          created_by?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "vehicle_specifications_brand_id_fkey"
-            columns: ["brand_id"]
+            foreignKeyName: "forum_posts_thread_id_fkey"
+            columns: ["thread_id"]
             isOneToOne: false
-            referencedRelation: "car_brands"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "vehicle_specifications_model_id_fkey"
-            columns: ["model_id"]
-            isOneToOne: false
-            referencedRelation: "car_models"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "vehicle_specifications_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
+            referencedRelation: "forum_threads"
             referencedColumns: ["id"]
           }
         ]
-      }
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
+        password_reset_attempts: {
+          Row: {
+            created_at: string
+            email: string
+            id: string
+            ip_address: string | null
+          }
+          Insert: {
+            created_at?: string
+            email: string
+            id?: string
+            ip_address?: string | null
+          }
+          Update: {
+            created_at?: string
+            email?: string
+            id?: string
+            ip_address?: string | null
+          }
+          Relationships: []
         }
-        Returns: boolean
+        profiles: {
+          Row: {
+            branch: string | null
+            created_at: string
+            email: string | null
+            id: string
+            name: string
+            nik: string | null
+            updated_at: string
+          }
+          Insert: {
+            branch?: string | null
+            created_at?: string
+            email?: string | null
+            id: string
+            name: string
+            nik?: string | null
+            updated_at?: string
+          }
+          Update: {
+            branch?: string | null
+            created_at?: string
+            email?: string | null
+            id?: string
+            name?: string
+            nik?: string | null
+            updated_at?: string
+          }
+          Relationships: []
+        }
+        sub_categories: {
+          Row: {
+            created_at: string
+            id: string
+            name: string
+            updated_at: string
+          }
+          Insert: {
+            created_at?: string
+            id?: string
+            name: string
+            updated_at?: string
+          }
+          Update: {
+            created_at?: string
+            id?: string
+            name?: string
+            updated_at?: string
+          }
+          Relationships: []
+        }
+        technical_reports: {
+          Row: {
+            complaint_id: string
+            conclusion: string
+            created_at: string
+            created_by: string
+            damage_analysis: string
+            estimated_cost: number | null
+            id: string
+            media_attachments: Json | null
+            pic_name: string
+            problem_parts: string | null
+            recommendation: string | null
+            repair_method: string
+            updated_at: string
+          }
+          Insert: {
+            complaint_id: string
+            conclusion: string
+            created_at?: string
+            created_by: string
+            damage_analysis: string
+            estimated_cost?: number | null
+            id?: string
+            media_attachments?: Json | null
+            pic_name: string
+            problem_parts?: string | null
+            recommendation?: string | null
+            repair_method: string
+            updated_at?: string
+          }
+          Update: {
+            complaint_id?: string
+            conclusion?: string
+            created_at?: string
+            created_by?: string
+            damage_analysis?: string
+            estimated_cost?: number | null
+            id?: string
+            media_attachments?: Json | null
+            pic_name?: string
+            problem_parts?: string | null
+            recommendation?: string | null
+            repair_method?: string
+            updated_at?: string
+          }
+          Relationships: [
+            {
+              foreignKeyName: "technical_reports_complaint_id_fkey"
+              columns: ["complaint_id"]
+              isOneToOne: true
+              referencedRelation: "complaints"
+              referencedColumns: ["id"]
+            },
+          ]
+        }
+        transmission_types: {
+          Row: {
+            created_at: string
+            id: string
+            name: string
+            updated_at: string
+          }
+          Insert: {
+            created_at?: string
+            id?: string
+            name: string
+            updated_at?: string
+          }
+          Update: {
+            created_at?: string
+            id?: string
+            name?: string
+            updated_at?: string
+          }
+          Relationships: []
+        }
+        user_roles: {
+          Row: {
+            created_at: string
+            id: string
+            role: Database["public"]["Enums"]["app_role"]
+            user_id: string
+          }
+          Insert: {
+            created_at?: string
+            id?: string
+            role: Database["public"]["Enums"]["app_role"]
+            user_id: string
+          }
+          Update: {
+            created_at?: string
+            id?: string
+            role?: Database["public"]["Enums"]["app_role"]
+            user_id?: string
+          }
+          Relationships: []
+        }
+        social_complaints: {
+          Row: {
+            id: string
+            channel: string
+            username: string
+            link: string | null
+            datetime: string
+            complain_category: string
+            complain_summary: string
+            original_complain_text: string
+            contact_status: 'Sulit Dihubungi' | 'Berhasil Dihubungi' | 'Belum Dicoba'
+            viral_risk: 'Normal' | 'Potensi Viral'
+            follow_up_note: string | null
+            status: 'Open' | 'Monitoring' | 'Closed'
+            created_at: string
+          }
+          Insert: {
+            id?: string
+            channel: string
+            username: string
+            link?: string | null
+            datetime?: string
+            complain_category: string
+            complain_summary: string
+            original_complain_text: string
+            contact_status?: 'Sulit Dihubungi' | 'Berhasil Dihubungi' | 'Belum Dicoba'
+            viral_risk?: 'Normal' | 'Potensi Viral'
+            follow_up_note?: string | null
+            status?: 'Open' | 'Monitoring' | 'Closed'
+            created_at?: string
+          }
+          Update: {
+            id?: string
+            channel?: string
+            username?: string
+            link?: string | null
+            datetime?: string
+            complain_category?: string
+            complain_summary?: string
+            original_complain_text?: string
+            contact_status?: 'Sulit Dihubungi' | 'Berhasil Dihubungi' | 'Belum Dicoba'
+            viral_risk?: 'Normal' | 'Potensi Viral'
+            follow_up_note?: string | null
+            status?: 'Open' | 'Monitoring' | 'Closed'
+            created_at?: string
+          }
+          Relationships: []
+        }
+        tire_brands: {
+          Row: {
+            id: string
+            slug: string
+            name: string
+            country: string | null
+            logo: string | null
+            tier: 'premium' | 'mid' | 'budget' | null
+            description: string | null
+            created_at: string
+          }
+          Insert: {
+            id?: string
+            slug: string
+            name: string
+            country?: string | null
+            logo?: string | null
+            tier?: 'premium' | 'mid' | 'budget' | null
+            description?: string | null
+            created_at?: string
+          }
+          Update: {
+            id?: string
+            slug?: string
+            name?: string
+            country?: string | null
+            logo?: string | null
+            tier?: 'premium' | 'mid' | 'budget' | null
+            description?: string | null
+            created_at?: string
+          }
+          Relationships: []
+        }
+        tire_products: {
+          Row: {
+            id: string
+            brand_id: string
+            name: string
+            sizes: string[] | null
+            types: string[] | null
+            price_min: number | null
+            price_max: number | null
+            features: string[] | null
+            rating: number | null
+            warranty: string | null
+            created_at: string
+          }
+          Insert: {
+            id?: string
+            brand_id: string
+            name: string
+            sizes?: string[] | null
+            types?: string[] | null
+            price_min?: number | null
+            price_max?: number | null
+            features?: string[] | null
+            rating?: number | null
+            warranty?: string | null
+            created_at?: string
+          }
+          Update: {
+            id?: string
+            brand_id?: string
+            name?: string
+            sizes?: string[] | null
+            types?: string[] | null
+            price_min?: number | null
+            price_max?: number | null
+            features?: string[] | null
+            rating?: number | null
+            warranty?: string | null
+            created_at?: string
+          }
+          Relationships: [
+            {
+              foreignKeyName: "tire_products_brand_id_fkey"
+              columns: ["brand_id"]
+              isOneToOne: false
+              referencedRelation: "tire_brands"
+              referencedColumns: ["id"]
+            }
+          ]
+        }
+        wiper_specifications: {
+          Row: {
+            id: string
+            brand: string
+            model: string
+            year_start: number
+            year_end: number | null
+            notes: string | null
+            created_at: string
+            updated_at: string
+          }
+          Insert: {
+            id?: string
+            brand: string
+            model: string
+            year_start: number
+            year_end?: number | null
+            notes?: string | null
+            created_at?: string
+            updated_at?: string
+          }
+          Update: {
+            id?: string
+            brand?: string
+            model?: string
+            year_start?: number
+            year_end?: number | null
+            notes?: string | null
+            created_at?: string
+            updated_at?: string
+          }
+          Relationships: []
+        }
+        wiper_sizes: {
+          Row: {
+            id: string
+            specification_id: string
+            position: "kiri" | "kanan" | "belakang"
+            size_inch: number
+            blade_brand: string | null
+            part_code: string | null
+            stock: number | null
+            price: number | null
+            created_at: string
+            updated_at: string
+          }
+          Insert: {
+            id?: string
+            specification_id: string
+            position: "kiri" | "kanan" | "belakang"
+            size_inch: number
+            blade_brand?: string | null
+            part_code?: string | null
+            stock?: number | null
+            price?: number | null
+            created_at?: string
+            updated_at?: string
+          }
+          Update: {
+            id?: string
+            specification_id?: string
+            position?: "kiri" | "kanan" | "belakang"
+            size_inch?: number
+            blade_brand?: string | null
+            part_code?: string | null
+            stock?: number | null
+            price?: number | null
+            created_at?: string
+            updated_at?: string
+          }
+          Relationships: [
+            {
+              foreignKeyName: "wiper_sizes_specification_id_fkey"
+              columns: ["specification_id"]
+              isOneToOne: false
+              referencedRelation: "wiper_specifications"
+              referencedColumns: ["id"]
+            }
+          ]
+        }
+        vehicle_specifications: {
+          Row: {
+            id: string
+            brand_id: string
+            model_id: string
+            variant_name: string
+            year_start: number
+            year_end: number | null
+            engine_type: string | null
+            engine_oil_capacity: string | null
+            engine_oil_type: string | null
+            transmission_oil_capacity: string | null
+            transmission_oil_type: string | null
+            power_steering_oil_capacity: string | null
+            power_steering_oil_type: string | null
+            brake_oil_type: string | null
+            radiator_coolant_capacity: string | null
+            radiator_coolant_type: string | null
+            ac_freon_capacity: string | null
+            ac_freon_type: string | null
+            tire_size_front: string | null
+            tire_size_rear: string | null
+            tire_pressure_front: string | null
+            tire_pressure_rear: string | null
+            battery_type: string | null
+            wiper_size_driver: string | null
+            wiper_size_passenger: string | null
+            wiper_size_rear: string | null
+            spark_plug_type: string | null
+            air_filter_type: string | null
+            cabin_filter_type: string | null
+            fuel_filter_type: string | null
+            oil_filter_type: string | null
+            brake_pad_front_type: string | null
+            brake_pad_rear_type: string | null
+            brake_disc_front_type: string | null
+            brake_disc_rear_type: string | null
+            shock_depan_recommended_brands: string | null
+            shock_belakang_recommended_brands: string | null
+            rack_end_recommended_brands: string | null
+            tie_rod_recommended_brands: string | null
+            link_stabilizer_recommended_brands: string | null
+            lower_arm_recommended_brands: string | null
+            upper_arm_recommended_brands: string | null
+            upper_support_recommended_brands: string | null
+            created_at: string
+            updated_at: string
+            created_by: string | null
+          }
+          Insert: {
+            id?: string
+            brand_id: string
+            model_id: string
+            variant_name: string
+            year_start: number
+            year_end?: number | null
+            engine_type?: string | null
+            engine_oil_capacity?: string | null
+            engine_oil_type?: string | null
+            transmission_oil_capacity?: string | null
+            transmission_oil_type?: string | null
+            power_steering_oil_capacity?: string | null
+            power_steering_oil_type?: string | null
+            brake_oil_type?: string | null
+            radiator_coolant_capacity?: string | null
+            radiator_coolant_type?: string | null
+            ac_freon_capacity?: string | null
+            ac_freon_type?: string | null
+            tire_size_front?: string | null
+            tire_size_rear?: string | null
+            tire_pressure_front?: string | null
+            tire_pressure_rear?: string | null
+            battery_type?: string | null
+            wiper_size_driver?: string | null
+            wiper_size_passenger?: string | null
+            wiper_size_rear?: string | null
+            spark_plug_type?: string | null
+            air_filter_type?: string | null
+            cabin_filter_type?: string | null
+            fuel_filter_type?: string | null
+            oil_filter_type?: string | null
+            brake_pad_front_type?: string | null
+            brake_pad_rear_type?: string | null
+            brake_disc_front_type?: string | null
+            brake_disc_rear_type?: string | null
+            shock_depan_recommended_brands?: string | null
+            shock_belakang_recommended_brands?: string | null
+            rack_end_recommended_brands?: string | null
+            tie_rod_recommended_brands?: string | null
+            link_stabilizer_recommended_brands?: string | null
+            lower_arm_recommended_brands?: string | null
+            upper_arm_recommended_brands?: string | null
+            upper_support_recommended_brands?: string | null
+            created_at?: string
+            updated_at?: string
+            created_by?: string | null
+          }
+          Update: {
+            id?: string
+            brand_id?: string
+            model_id?: string
+            variant_name?: string
+            year_start?: number
+            year_end?: number | null
+            engine_type?: string | null
+            engine_oil_capacity?: string | null
+            engine_oil_type?: string | null
+            transmission_oil_capacity?: string | null
+            transmission_oil_type?: string | null
+            power_steering_oil_capacity?: string | null
+            power_steering_oil_type?: string | null
+            brake_oil_type?: string | null
+            radiator_coolant_capacity?: string | null
+            radiator_coolant_type?: string | null
+            ac_freon_capacity?: string | null
+            ac_freon_type?: string | null
+            tire_size_front?: string | null
+            tire_size_rear?: string | null
+            tire_pressure_front?: string | null
+            tire_pressure_rear?: string | null
+            battery_type?: string | null
+            wiper_size_driver?: string | null
+            wiper_size_passenger?: string | null
+            wiper_size_rear?: string | null
+            spark_plug_type?: string | null
+            air_filter_type?: string | null
+            cabin_filter_type?: string | null
+            fuel_filter_type?: string | null
+            oil_filter_type?: string | null
+            brake_pad_front_type?: string | null
+            brake_pad_rear_type?: string | null
+            brake_disc_front_type?: string | null
+            brake_disc_rear_type?: string | null
+            shock_depan_recommended_brands?: string | null
+            shock_belakang_recommended_brands?: string | null
+            rack_end_recommended_brands?: string | null
+            tie_rod_recommended_brands?: string | null
+            link_stabilizer_recommended_brands?: string | null
+            lower_arm_recommended_brands?: string | null
+            upper_arm_recommended_brands?: string | null
+            upper_support_recommended_brands?: string | null
+            created_at?: string
+            updated_at?: string
+            created_by?: string | null
+          }
+          Relationships: [
+            {
+              foreignKeyName: "vehicle_specifications_brand_id_fkey"
+              columns: ["brand_id"]
+              isOneToOne: false
+              referencedRelation: "car_brands"
+              referencedColumns: ["id"]
+            },
+            {
+              foreignKeyName: "vehicle_specifications_model_id_fkey"
+              columns: ["model_id"]
+              isOneToOne: false
+              referencedRelation: "car_models"
+              referencedColumns: ["id"]
+            },
+            {
+              foreignKeyName: "vehicle_specifications_created_by_fkey"
+              columns: ["created_by"]
+              isOneToOne: false
+              referencedRelation: "profiles"
+              referencedColumns: ["id"]
+            }
+          ]
+        }
       }
-    }
-    Enums: {
-      app_role: "admin" | "staff" | "tech_support" | "psd" | "viewer"
-      user_role: "admin" | "staff" | "tech_support" | "psd" | "viewer"
-    }
-    CompositeTypes: {
-      [_ in never]: never
+      Views: {
+        [_ in never]: never
+      }
+      Functions: {
+        has_role: {
+          Args: {
+            _role: Database["public"]["Enums"]["app_role"]
+            _user_id: string
+          }
+          Returns: boolean
+        }
+      }
+      Enums: {
+        app_role: "admin" | "staff" | "tech_support" | "psd" | "viewer"
+        user_role: "admin" | "staff" | "tech_support" | "psd" | "viewer"
+      }
+      CompositeTypes: {
+        [_ in never]: never
+      }
     }
   }
-}
 
 type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
