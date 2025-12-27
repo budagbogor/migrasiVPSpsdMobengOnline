@@ -8,16 +8,20 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MessageSquare, Plus, Search, MessageCircle, Eye, Pin } from "lucide-react";
+import { MessageSquare, Plus, Search, MessageCircle, Eye, Pin, Trash2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { id } from "date-fns/locale";
 import { CreateThreadDialog } from "@/components/forum/CreateThreadDialog";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export default function ForumPage() {
     const [search, setSearch] = useState("");
     const [categoryFilter, setCategoryFilter] = useState("all");
     const { toast } = useToast();
+    const { user } = useAuth();
+    const queryClient = useQueryClient();
 
     // Fetch Categories
     const { data: categories = [] } = useQuery({
@@ -41,7 +45,6 @@ export default function ForumPage() {
                 .select(`
                     *,
                     category:forum_categories(*),
-                    author:author_id(email),
                     posts:forum_posts(count)
                 `)
                 .order("is_pinned", { ascending: false })
@@ -56,7 +59,13 @@ export default function ForumPage() {
             }
 
             const { data, error } = await query;
-            if (error) throw error;
+
+            if (error) {
+                console.error("Error fetching threads:", error);
+                throw error;
+            }
+
+            if (!data) return [];
 
             // Map author info properly
             return data.map((thread: any) => ({
@@ -84,7 +93,7 @@ export default function ForumPage() {
         ];
 
         try {
-            const { error } = await supabase.from('forum_categories').insert(defaultCategories);
+            const { error } = await supabase.from('forum_categories').insert(defaultCategories as any);
             if (error) throw error;
             toast({ title: "Sukses", description: "Kategori default berhasil dibuat" });
             window.location.reload();
@@ -146,7 +155,7 @@ export default function ForumPage() {
                 <div className="grid gap-4">
                     {threads.map((thread) => (
                         <Link key={thread.id} to={`/forum/${thread.id}`}>
-                            <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
+                            <Card className="hover:bg-accent/50 transition-colors cursor-pointer relative group">
                                 <CardContent className="p-4 sm:p-6">
                                     <div className="flex gap-4 items-start">
                                         <div className="flex-1 space-y-2">
@@ -179,6 +188,23 @@ export default function ForumPage() {
                                             </div>
                                         </div>
                                     </div>
+                                    {user && user.id === thread.author_id && (
+                                        <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    if (confirm("Apakah Anda yakin ingin menghapus topik ini?")) {
+                                                        deleteThread.mutate(thread.id);
+                                                    }
+                                                }}
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </Button>
+                                        </div>
+                                    )}
                                 </CardContent>
                             </Card>
                         </Link>
