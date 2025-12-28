@@ -14,7 +14,11 @@ type Message = {
 };
 
 export function ChatAssistant() {
-    const { profile } = useAuth();
+    const { profile, user } = useAuth();
+
+    // Only show for authenticated users
+    if (!user) return null;
+
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState<Message[]>([
         { role: "assistant", content: "Halo! Saya asisten AI Mobeng. Ada yang bisa saya bantu terkait data complaint atau kendaraan?" }
