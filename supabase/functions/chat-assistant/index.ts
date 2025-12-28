@@ -227,7 +227,14 @@ Deno.serve(async (req) => {
        - "tiket macet" -> Explain ticket flow.
        - "complain viral" -> Explain Complain Compass.
        
-    10. CONTEXT RETENTION:
+       
+    11. TIRE UPGRADE WORKFLOW:
+       - If user says "Ugrade ban [SIZE]" (e.g. "Upgrade ban 185/65R15"), return: { "action": "upgrade_tire", "size": "185/65R15" }.
+       - If user says "Upgrade ban [CAR NAME]" (e.g. "Upgrade ban Avanza") and you DON'T know the size:
+         - Generate SQL to find \`tire_size_front\` for that car.
+         - (The summarizer will then tell the user the size and ask them to type "Upgrade ban [Size]" to see calculations.)
+         
+    12. CONTEXT RETENTION:
        - If user asks follow-up (e.g. "Harganya?", "Kalau akinya?"), use the PREVIOUSLY mentioned vehicle context.
     `;
 
