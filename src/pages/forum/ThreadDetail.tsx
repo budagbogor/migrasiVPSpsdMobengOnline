@@ -8,20 +8,26 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Clock, MessageSquare, Send, Trash2 } from "lucide-react";
+import { ArrowLeft, Clock, MessageSquare, Send, Trash2, ImagePlus, X } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 import { id } from "date-fns/locale";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { ForumImageUpload } from "@/components/forum/ForumImageUpload";
 
 export default function ThreadDetailPage() {
     const { threadId } = useParams();
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const { user, isAdmin } = useAuth();
     const { toast } = useToast();
     const queryClient = useQueryClient();
     const [replyContent, setReplyContent] = useState("");
+    const [attachments, setAttachments] = useState<string[]>([]);
+
+    const [isReplying, setIsReplying] = useState(false);
+
+    console.log("ThreadDetail mounted, threadId:", threadId);
 
     const { data: thread, isLoading: threadLoading } = useQuery({
         queryKey: ["forum-thread", threadId],
@@ -30,8 +36,7 @@ export default function ThreadDetailPage() {
                 .from("forum_threads")
                 .select(`
                     *,
-                    category:forum_categories(*),
-                    author:author_id(email)
+                    category:forum_categories(*)
                 `)
                 .eq("id", threadId)
                 .single();
@@ -46,8 +51,7 @@ export default function ThreadDetailPage() {
             const { data, error } = await supabase
                 .from("forum_posts")
                 .select(`
-                    *,
-                    author:author_id(email)
+                    *
                 `)
                 .eq("thread_id", threadId)
                 .order("created_at", { ascending: true });
@@ -57,25 +61,49 @@ export default function ThreadDetailPage() {
     });
 
     const createPost = useMutation({
-        mutationFn: async (content: string) => {
+        mutationFn: async ({ content, attachments }: { content: string, attachments: string[] }) => {
             if (!user) throw new Error("Unauthorized");
             const { error } = await supabase.from("forum_posts").insert({
                 thread_id: threadId,
                 content,
                 author_id: user.id,
-            });
+                attachments: attachments
+            } as any);
             if (error) throw error;
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["forum-posts", threadId] });
             queryClient.invalidateQueries({ queryKey: ["forum-threads"] }); // Update reply count
             setReplyContent("");
+            setAttachments([]);
+            setIsReplying(false); // Collapse form
             toast({ title: "Balasan terkirim" });
         },
         onError: (err) => {
             toast({ title: "Gagal mengirim balasan", description: err.message, variant: "destructive" });
         },
     });
+
+    const deletePost = useMutation({
+        mutationFn: async (postId: string) => {
+            const { error } = await supabase.from("forum_posts").delete().eq("id", postId);
+            if (error) throw error;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["forum-posts", threadId] });
+            queryClient.invalidateQueries({ queryKey: ["forum-threads"] });
+            toast({ title: "Balasan dihapus" });
+        },
+        onError: (err: any) => {
+            toast({ title: "Gagal menghapus", description: err.message, variant: "destructive" });
+        }
+    });
+
+    const handleDeletePost = (postId: string) => {
+        if (confirm("Hapus balasan ini?")) {
+            deletePost.mutate(postId);
+        }
+    };
 
     const deleteThread = async () => {
         if (!confirm("Apakah Anda yakin ingin menghapus diskusi ini?")) return;
@@ -93,8 +121,15 @@ export default function ThreadDetailPage() {
 
     const getInitials = (email?: string) => email ? email.substring(0, 2).toUpperCase() : "U";
 
+    // Helper to check admin status - simplistic check, ideally use a hook if roles are complex
+    // Assuming useAuth provides isAdmin boolean or similar.
+    // The previous code had `user.id === thread.author_id` check but didn't explicitly check admin for posts UI yet.
+    // We'll use the same logic: isAuthor || isAdmin (conceptually).
+    // Let's verify if `useAuth` provides `isAdmin`. In `ForumPage` it did. Here we only destructured `user`.
+    // We should get `isAdmin` or check roles.
+
     return (
-        <div className="space-y-6 max-w-4xl mx-auto">
+        <div className="space-y-6 max-w-4xl mx-auto pb-48">
             <Button variant="ghost" className="mb-4 pl-0" onClick={() => navigate("/forum")}>
                 <ArrowLeft className="w-4 h-4 mr-2" /> Kembali ke Forum
             </Button>
@@ -124,14 +159,28 @@ export default function ThreadDetailPage() {
                         {thread.content}
                     </div>
 
+                    {thread.attachments && thread.attachments.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mt-4">
+                            {thread.attachments.map((url, idx) => (
+                                <a key={idx} href={url} target="_blank" rel="noopener noreferrer" className="block w-full max-w-xs group relative">
+                                    <img
+                                        src={url}
+                                        alt={`Attachment ${idx + 1}`}
+                                        className="rounded-lg border bg-muted w-full object-cover max-h-80"
+                                    />
+                                </a>
+                            ))}
+                        </div>
+                    )}
+
                     <Separator className="my-4" />
 
                     <div className="flex items-center gap-2">
                         <Avatar className="w-8 h-8">
-                            <AvatarFallback>{getInitials(thread.author?.email)}</AvatarFallback>
+                            <AvatarFallback>{getInitials("User")}</AvatarFallback>
                         </Avatar>
                         <div className="text-sm">
-                            <p className="font-medium">{thread.author?.email}</p>
+                            <p className="font-medium">User</p>
                             <p className="text-xs text-muted-foreground">Author</p>
                         </div>
                     </div>
@@ -146,15 +195,15 @@ export default function ThreadDetailPage() {
                 </h3>
 
                 {posts.map((post) => (
-                    <Card key={post.id} className="bg-muted/30">
+                    <Card key={post.id} className="bg-muted/30 group">
                         <CardContent className="pt-6">
                             <div className="flex gap-4">
                                 <Avatar className="w-8 h-8 mt-1">
-                                    <AvatarFallback>{getInitials(post.author?.email)}</AvatarFallback>
+                                    <AvatarFallback>U</AvatarFallback>
                                 </Avatar>
                                 <div className="flex-1 space-y-2">
                                     <div className="flex items-center justify-between">
-                                        <span className="font-semibold text-sm">{post.author?.email}</span>
+                                        <span className="font-semibold text-sm">User</span>
                                         <span className="text-xs text-muted-foreground">
                                             {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: id })}
                                         </span>
@@ -162,7 +211,30 @@ export default function ThreadDetailPage() {
                                     <div className="text-sm whitespace-pre-wrap">
                                         {post.content}
                                     </div>
+                                    {post.attachments && post.attachments.length > 0 && (
+                                        <div className="flex flex-wrap gap-2 mt-2">
+                                            {post.attachments.map((url, idx) => (
+                                                <a key={idx} href={url} target="_blank" rel="noopener noreferrer" className="block w-24 h-24 relative">
+                                                    <img
+                                                        src={url}
+                                                        alt={`Attachment ${idx + 1}`}
+                                                        className="rounded-md border bg-muted w-full h-full object-cover"
+                                                    />
+                                                </a>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
+                                {(user?.id === post.author_id || isAdmin) && (
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-6 w-6 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+                                        onClick={() => handleDeletePost(post.id)}
+                                    >
+                                        <Trash2 className="w-3 h-3" />
+                                    </Button>
+                                )}
                             </div>
                         </CardContent>
                     </Card>
@@ -176,26 +248,86 @@ export default function ThreadDetailPage() {
             </div>
 
             {/* Reply Form */}
-            <Card className="mt-8">
-                <CardContent className="pt-6 space-y-4">
-                    <h4 className="font-medium">Kirim Balasan</h4>
-                    <Textarea
-                        placeholder="Tulis balasan Anda di sini..."
-                        value={replyContent}
-                        onChange={(e) => setReplyContent(e.target.value)}
-                        className="min-h-[100px]"
-                    />
-                    <div className="flex justify-end">
+            {/* Sticky Reply Form */}
+            <div className="fixed bottom-0 left-0 right-0 bg-background border-t p-3 z-50 shadow-up">
+                <div className="max-w-4xl mx-auto">
+                    {!isReplying ? (
                         <Button
-                            onClick={() => createPost.mutate(replyContent)}
-                            disabled={!replyContent.trim() || createPost.isPending}
+                            variant="outline"
+                            className="w-full justify-start text-muted-foreground bg-muted/50 hover:bg-muted"
+                            onClick={() => setIsReplying(true)}
                         >
-                            <Send className="w-4 h-4 mr-2" />
-                            {createPost.isPending ? "Mengirim..." : "Kirim Balasan"}
+                            Tulis balasan...
                         </Button>
-                    </div>
-                </CardContent>
-            </Card>
+                    ) : (
+                        <>
+                            {/* Manual Image Previews */}
+                            {attachments.length > 0 && (
+                                <div className="flex flex-wrap gap-2 mb-3 px-1">
+                                    {attachments.map((url, index) => (
+                                        <div key={index} className="relative group rounded-md overflow-hidden border w-16 h-16 bg-muted">
+                                            <img
+                                                src={url}
+                                                alt={`Attachment ${index + 1}`}
+                                                className="w-full h-full object-cover"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setAttachments(attachments.filter((_, i) => i !== index))}
+                                                className="absolute top-1 right-1 bg-black/50 hover:bg-black/70 text-white rounded-full p-0.5"
+                                            >
+                                                <X className="w-3 h-3" />
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            <div className="flex items-end gap-2">
+                                <ForumImageUpload
+                                    onImagesChanged={setAttachments}
+                                    existingImages={attachments}
+                                    maxImages={3}
+                                    showPreviews={false}
+                                    trigger={
+                                        <Button variant="ghost" size="icon" className="shrink-0 text-muted-foreground hover:text-primary">
+                                            <ImagePlus className="w-5 h-5" />
+                                        </Button>
+                                    }
+                                />
+
+                                <div className="flex-1 relative">
+                                    <Textarea
+                                        placeholder="Tulis balasan..."
+                                        value={replyContent}
+                                        onChange={(e) => setReplyContent(e.target.value)}
+                                        className="min-h-[44px] max-h-[120px] py-3 resize-none w-full border-muted-foreground/20 focus-visible:ring-1 pr-8"
+                                        rows={1}
+                                        autoFocus
+                                    />
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="absolute top-1 right-1 h-6 w-6 text-muted-foreground hover:text-destructive"
+                                        onClick={() => setIsReplying(false)}
+                                    >
+                                        <X className="w-3 h-3" />
+                                    </Button>
+                                </div>
+
+                                <Button
+                                    onClick={() => createPost.mutate({ content: replyContent, attachments })}
+                                    disabled={(!replyContent.trim() && attachments.length === 0) || createPost.isPending}
+                                    className="shrink-0"
+                                    size="icon"
+                                >
+                                    <Send className="w-4 h-4" />
+                                </Button>
+                            </div>
+                        </>
+                    )}
+                </div>
+            </div>
         </div>
     );
 }

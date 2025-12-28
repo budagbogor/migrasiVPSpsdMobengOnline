@@ -49,7 +49,6 @@ const mainMenuItems = [
 const adminMenuItems = [
   { title: "Manajemen Pengguna", url: "/users", icon: Users, end: true },
   { title: "Data Master", url: "/master-data", icon: Database, end: true },
-  { title: "Data Ban", url: "/tire-data-management", icon: CircleDot, end: true },
   { title: "Pengaturan", url: "/settings", icon: Settings, end: true },
 ];
 

@@ -27,6 +27,7 @@ export interface ForumThread {
     };
     category?: ForumCategory;
     reply_count?: number;
+    attachments?: string[];
 }
 
 export interface ForumPost {
@@ -38,6 +39,7 @@ export interface ForumPost {
     is_solution: boolean;
     created_at: string;
     updated_at: string;
+    attachments?: string[];
 
     // Virtual
     author?: {

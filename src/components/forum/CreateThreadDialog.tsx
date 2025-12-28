@@ -12,13 +12,15 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { ForumCategory } from "@/types/forum";
 import { Plus } from "lucide-react";
+import { ForumImageUpload } from "./ForumImageUpload";
 
 interface CreateThreadDialogProps {
     categories: ForumCategory[];
     buttonRequest?: boolean; // If true, render a button that says "Buat Topik Baru" even if no trigger children
+    trigger?: React.ReactNode;
 }
 
-export function CreateThreadDialog({ categories, buttonRequest }: CreateThreadDialogProps) {
+export function CreateThreadDialog({ categories, buttonRequest, trigger }: CreateThreadDialogProps) {
     const [open, setOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const { user } = useAuth();
@@ -28,6 +30,7 @@ export function CreateThreadDialog({ categories, buttonRequest }: CreateThreadDi
     const [title, setTitle] = useState("");
     const [content, setContent] = useState("");
     const [categoryId, setCategoryId] = useState("");
+    const [attachments, setAttachments] = useState<string[]>([]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -48,7 +51,8 @@ export function CreateThreadDialog({ categories, buttonRequest }: CreateThreadDi
                 content,
                 category_id: categoryId,
                 author_id: user.id,
-            });
+                attachments: attachments
+            } as any);
 
             if (error) throw error;
 
@@ -60,6 +64,7 @@ export function CreateThreadDialog({ categories, buttonRequest }: CreateThreadDi
             setTitle("");
             setContent("");
             setCategoryId("");
+            setAttachments([]);
             queryClient.invalidateQueries({ queryKey: ["forum-threads"] });
         } catch (error: any) {
             toast({
@@ -75,10 +80,14 @@ export function CreateThreadDialog({ categories, buttonRequest }: CreateThreadDi
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button className="gap-2">
-                    <Plus className="w-4 h-4" />
-                    Buat Topik Baru
-                </Button>
+                {trigger ? (
+                    trigger
+                ) : (
+                    <Button className="gap-2">
+                        <Plus className="w-4 h-4" />
+                        Buat Topik Baru
+                    </Button>
+                )}
             </DialogTrigger>
             <DialogContent className="sm:max-w-[600px]">
                 <DialogHeader>
@@ -120,6 +129,14 @@ export function CreateThreadDialog({ categories, buttonRequest }: CreateThreadDi
                             className="min-h-[150px]"
                             value={content}
                             onChange={(e) => setContent(e.target.value)}
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Gambar (Opsional)</Label>
+                        <ForumImageUpload
+                            onImagesChanged={setAttachments}
+                            existingImages={attachments}
+                            maxImages={3}
                         />
                     </div>
                     <div className="flex justify-end gap-2 pt-4">
