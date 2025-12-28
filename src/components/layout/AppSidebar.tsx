@@ -167,6 +167,9 @@ export function AppSidebar() {
             <LogOut className="w-4 h-4 mr-2" />
             Keluar
           </Button>
+          <p className="text-[10px] text-center text-sidebar-foreground/40 pt-2">
+            © 2026 PSD. All rights reserved.
+          </p>
         </div>
       </SidebarFooter>
     </Sidebar>
