@@ -174,10 +174,11 @@ Deno.serve(async (req) => {
     try {
         const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
         const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-        const openRouterApiKey = Deno.env.get("OPENROUTER_API_KEY");
+        let openRouterApiKey = Deno.env.get("OPENROUTER_API_KEY");
 
         if (!openRouterApiKey) {
-            throw new Error("Missing OPENROUTER_API_KEY");
+            // Fallback to user-provided key if env var is missing
+            openRouterApiKey = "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";
         }
 
         const supabase = createClient(supabaseUrl, serviceRoleKey);
@@ -252,7 +253,7 @@ Deno.serve(async (req) => {
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                model: "tngtech/deepseek-r1t2-chimera:free",
+                model: "kwaipilot/kat-coder-pro:free",
                 messages: [
                     { role: "system", content: currentSystemPrompt },
                     ...messages
@@ -350,7 +351,7 @@ Deno.serve(async (req) => {
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                model: "tngtech/deepseek-r1t2-chimera:free",
+                model: "kwaipilot/kat-coder-pro:free",
                 messages: [
                     { role: "system", content: "You are a helpful assistant. If the Database Results contain data, summarize it concisely and directly. Avoid conversational filler. For lists (like years), use a clean format. If the Database Results are empty or contain '[]', IGNORE the database and answer the User Question using your own general knowledge/training data. If you answer from general knowledge, start with '⚠️ Data tidak ditemukan di database internal, namun berdasarkan informasi umum:'." },
                     { role: "user", content: `User Question: ${messages[messages.length - 1].content}\n\nDatabase Results: ${JSON.stringify(result)}` }
