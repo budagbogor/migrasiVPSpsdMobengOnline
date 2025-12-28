@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { STATUS_LABELS } from "@/lib/constants";
 import { supabase } from "@/integrations/supabase/client";
 
-const COMPANY_DATA_KEY = "company_settings";
+
 
 export default function Settings() {
   const [companyData, setCompanyData] = useState({
@@ -38,31 +38,68 @@ export default function Settings() {
   const [endDate, setEndDate] = useState<Date | undefined>(undefined);
   const { toast } = useToast();
 
-  // Load company data from localStorage on mount
+  // Load company data from Supabase on mount
   useEffect(() => {
-    const savedData = localStorage.getItem(COMPANY_DATA_KEY);
-    if (savedData) {
+    const fetchSettings = async () => {
       try {
-        const parsed = JSON.parse(savedData);
-        setCompanyData(parsed);
-      } catch (error) {
-        console.error("Failed to load company data:", error);
+        const { data, error } = await supabase
+          .from("company_settings")
+          .select("*")
+          .single();
+
+        if (error) {
+          console.error("Error fetching company settings:", error);
+          // Fallback to defaults if error (or not found, though migration ensures it exists)
+          return;
+        }
+
+        if (data) {
+          setCompanyData({
+            name: data.name,
+            email: data.email || "",
+            phone: data.phone || "",
+            website: data.website || ""
+          });
+        }
+      } catch (err) {
+        console.error("Failed to load company data:", err);
       }
-    }
+    };
+
+    fetchSettings();
   }, []);
 
   const handleSaveCompany = async () => {
     setIsSaving(true);
-    await new Promise(resolve => setTimeout(resolve, 1000));
 
-    // Save to localStorage
-    localStorage.setItem(COMPANY_DATA_KEY, JSON.stringify(companyData));
+    try {
+      const { error } = await supabase
+        .from("company_settings")
+        .upsert({
+          id: 1, // Singleton ID
+          name: companyData.name,
+          email: companyData.email,
+          phone: companyData.phone,
+          website: companyData.website,
+          updated_at: new Date().toISOString()
+        });
 
-    setIsSaving(false);
-    toast({
-      title: "Berhasil Disimpan",
-      description: "Informasi perusahaan telah diperbarui",
-    });
+      if (error) throw error;
+
+      toast({
+        title: "Berhasil Disimpan",
+        description: "Informasi perusahaan telah diperbarui di database",
+      });
+    } catch (error: any) {
+      console.error("Error saving settings:", error);
+      toast({
+        title: "Gagal Menyimpan",
+        description: error.message || "Terjadi kesalahan saat menyimpan pengaturan",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleExportData = async () => {
