@@ -188,12 +188,20 @@ Deno.serve(async (req) => {
             throw new Error("Invalid messages format");
         }
 
-        // 1. Plan: Ask AI to generate SQL
+        // 1. Fetch Dynamic Schema
+        const { data: dbSchema, error: schemaError } = await supabase.rpc('get_chat_schema');
+        const dynamicSchema = schemaError ? DATABASE_SCHEMA : (dbSchema as string);
+
+        if (schemaError) {
+            console.error("Schema fetch error, using fallback:", schemaError);
+        }
+
+        // 2. Plan: Ask AI to generate SQL
         const systemPrompt = `
     You are a database assistant for a company. Your goal is to answer user questions by querying the PostgreSQL database OR helping with tire upgrades.
     
     Database Schema:
-    ${DATABASE_SCHEMA}
+    ${dynamicSchema}
 
     ${APP_DOCUMENTATION}
 
