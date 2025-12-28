@@ -196,7 +196,49 @@ Deno.serve(async (req) => {
             console.error("Schema fetch error, using fallback:", schemaError);
         }
 
-        // 2. Plan: Ask AI to generate SQL
+        // 2. REFINE QUERY (Pre-processing)
+        // Use a fast model to normalize/paraphrase the user's input
+        const userLastMessage = messages[messages.length - 1].content;
+        let refinedQuery = userLastMessage;
+
+        try {
+            console.log("Refining Query:", userLastMessage);
+            const refinementResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${openRouterApiKey}`,
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    model: "google/gemini-2.0-flash-exp:free", // Fast & Smart
+                    messages: [
+                        {
+                            role: "system",
+                            content: `You are a Query Refiner. Your task:
+                            1. Read the user's input (Indonesian/English).
+                            2. Rewrite it into a CLEAR, EXPLICIT, and DETAILED question optimized for a SQL Database AI.
+                            3. Fix typos, expand abbreviations (e.g., "ban avanza" -> "Berapa ukuran ban standar untuk mobil Toyota Avanza?").
+                            4. If the input is casual talk (e.g., "halo"), just output "Halo".
+                            5. OUTPUT ONLY THE REFINED TEXT. Do not explain.`
+                        },
+                        { role: "user", content: userLastMessage }
+                    ]
+                }),
+            });
+
+            if (refinementResponse.ok) {
+                const refData = await refinementResponse.json();
+                const refText = refData.choices?.[0]?.message?.content?.trim();
+                if (refText) {
+                    refinedQuery = refText;
+                    console.log("Refined Query result:", refinedQuery);
+                }
+            }
+        } catch (err) {
+            console.warn("Refinement failed, using original query:", err);
+        }
+
+        // 3. Plan: Ask AI to generate SQL (Using REFINED Query)
         const systemPrompt = `
     You are a database assistant for a company. Your goal is to answer user questions by querying the PostgreSQL database OR helping with tire upgrades.
     
@@ -254,6 +296,11 @@ Deno.serve(async (req) => {
             currentSystemPrompt += `\n\nUser Context: You are chatting with ${firstName}. Greet them by name naturally in your FIRST response if appropriate, and occasionally during the conversation, but do not overuse it.`;
         }
 
+        // Construct messages with REFINED query
+        // We replace the last user message with the refined version for the "Coder" AI
+        const coderMessages = [...messages];
+        coderMessages[coderMessages.length - 1] = { role: "user", content: `(Refined Query): ${refinedQuery}` };
+
         const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
             method: "POST",
             headers: {
@@ -264,7 +311,7 @@ Deno.serve(async (req) => {
                 model: "kwaipilot/kat-coder-pro:free",
                 messages: [
                     { role: "system", content: currentSystemPrompt },
-                    ...messages
+                    ...coderMessages
                 ]
             }),
         });
