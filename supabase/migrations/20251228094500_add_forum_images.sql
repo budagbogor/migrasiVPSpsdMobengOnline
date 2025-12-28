@@ -9,6 +9,7 @@ VALUES (
 ) ON CONFLICT (id) DO NOTHING;
 
 -- Allow authenticated users to upload files
+DROP POLICY IF EXISTS "Authenticated users can upload forum attachments" ON storage.objects;
 CREATE POLICY "Authenticated users can upload forum attachments"
 ON storage.objects FOR INSERT
 WITH CHECK (
@@ -17,11 +18,13 @@ WITH CHECK (
 );
 
 -- Allow anyone to view forum attachments (public bucket)
+DROP POLICY IF EXISTS "Anyone can view forum attachments" ON storage.objects;
 CREATE POLICY "Anyone can view forum attachments"
 ON storage.objects FOR SELECT
 USING (bucket_id = 'forum-attachments');
 
 -- Allow users to delete their own uploads
+DROP POLICY IF EXISTS "Users can delete own forum attachments" ON storage.objects;
 CREATE POLICY "Users can delete own forum attachments"
 ON storage.objects FOR DELETE
 USING (

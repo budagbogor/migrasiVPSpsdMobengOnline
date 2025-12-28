@@ -46,37 +46,41 @@ ALTER TABLE forum_threads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE forum_posts ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies for Categories (Public Read, Admin Write)
+DROP POLICY IF EXISTS "Categories are viewable by everyone" ON forum_categories;
 CREATE POLICY "Categories are viewable by everyone" ON forum_categories
     FOR SELECT USING (true);
 
--- Assuming we don't have a formal admin role check yet in SQL efficiently without a helper,
--- we'll allow Authenticated insert for now or restrict it to manual seeding. 
--- For now: RESTRICT INSERT/UPDATE/DELETE to service_role or future admin check.
--- To allow users to see, we must have SELECT policy. DONE.
-
 -- RLS Policies for Threads
+DROP POLICY IF EXISTS "Threads are viewable by everyone" ON forum_threads;
 CREATE POLICY "Threads are viewable by everyone" ON forum_threads
     FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "Authenticated users can create threads" ON forum_threads;
 CREATE POLICY "Authenticated users can create threads" ON forum_threads
     FOR INSERT WITH CHECK (auth.role() = 'authenticated');
 
+DROP POLICY IF EXISTS "Users can update their own threads" ON forum_threads;
 CREATE POLICY "Users can update their own threads" ON forum_threads
     FOR UPDATE USING (auth.uid() = author_id);
 
+DROP POLICY IF EXISTS "Users can delete their own threads" ON forum_threads;
 CREATE POLICY "Users can delete their own threads" ON forum_threads
     FOR DELETE USING (auth.uid() = author_id);
 
 -- RLS Policies for Posts
+DROP POLICY IF EXISTS "Posts are viewable by everyone" ON forum_posts;
 CREATE POLICY "Posts are viewable by everyone" ON forum_posts
     FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "Authenticated users can create posts" ON forum_posts;
 CREATE POLICY "Authenticated users can create posts" ON forum_posts
     FOR INSERT WITH CHECK (auth.role() = 'authenticated');
 
+DROP POLICY IF EXISTS "Users can update their own posts" ON forum_posts;
 CREATE POLICY "Users can update their own posts" ON forum_posts
     FOR UPDATE USING (auth.uid() = author_id);
 
+DROP POLICY IF EXISTS "Users can delete their own posts" ON forum_posts;
 CREATE POLICY "Users can delete their own posts" ON forum_posts
     FOR DELETE USING (auth.uid() = author_id);
 

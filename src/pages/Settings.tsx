@@ -42,27 +42,33 @@ export default function Settings() {
   useEffect(() => {
     const fetchSettings = async () => {
       try {
-        const { data, error } = await supabase
+        const { data: company, error: companyError } = await supabase
           .from("company_settings")
           .select("*")
           .single();
 
-        if (error) {
-          console.error("Error fetching company settings:", error);
-          // Fallback to defaults if error (or not found, though migration ensures it exists)
-          return;
-        }
-
-        if (data) {
+        if (!companyError && company) {
           setCompanyData({
-            name: data.name,
-            email: data.email || "",
-            phone: data.phone || "",
-            website: data.website || ""
+            name: company.name,
+            email: company.email || "",
+            phone: company.phone || "",
+            website: company.website || ""
           });
         }
+
+        const { data: userProfile, error: userError } = await supabase.from("profiles").select("notify_email, notify_status, notify_reminder, auto_backup").eq("id", (await supabase.auth.getUser()).data.user?.id).single();
+
+        if (!userError && userProfile) {
+          setNotifications({
+            email: userProfile.notify_email ?? true,
+            status: userProfile.notify_status ?? true,
+            reminder: userProfile.notify_reminder ?? false,
+          });
+          setAutoBackup(userProfile.auto_backup ?? true);
+        }
+
       } catch (err) {
-        console.error("Failed to load company data:", err);
+        console.error("Failed to load settings:", err);
       }
     };
 
@@ -484,12 +490,18 @@ export default function Settings() {
             </div>
             <Switch
               checked={notifications.email}
-              onCheckedChange={(checked) => {
+              onCheckedChange={async (checked) => {
                 setNotifications(prev => ({ ...prev, email: checked }));
-                toast({
-                  title: checked ? "Notifikasi Aktif" : "Notifikasi Nonaktif",
-                  description: `Notifikasi email ${checked ? "diaktifkan" : "dinonaktifkan"}`,
-                });
+                const { error } = await supabase.from("profiles").update({ notify_email: checked }).eq("id", (await supabase.auth.getUser()).data.user?.id);
+                if (error) {
+                  toast({ title: "Gagal menyimpan", description: error.message, variant: "destructive" });
+                  setNotifications(prev => ({ ...prev, email: !checked })); // Revert on error
+                } else {
+                  toast({
+                    title: checked ? "Notifikasi Aktif" : "Notifikasi Nonaktif",
+                    description: `Notifikasi email ${checked ? "diaktifkan" : "dinonaktifkan"}`,
+                  });
+                }
               }}
             />
           </div>
@@ -501,12 +513,18 @@ export default function Settings() {
             </div>
             <Switch
               checked={notifications.status}
-              onCheckedChange={(checked) => {
+              onCheckedChange={async (checked) => {
                 setNotifications(prev => ({ ...prev, status: checked }));
-                toast({
-                  title: checked ? "Notifikasi Aktif" : "Notifikasi Nonaktif",
-                  description: `Notifikasi status ${checked ? "diaktifkan" : "dinonaktifkan"}`,
-                });
+                const { error } = await supabase.from("profiles").update({ notify_status: checked }).eq("id", (await supabase.auth.getUser()).data.user?.id);
+                if (error) {
+                  toast({ title: "Gagal menyimpan", description: error.message, variant: "destructive" });
+                  setNotifications(prev => ({ ...prev, status: !checked }));
+                } else {
+                  toast({
+                    title: checked ? "Notifikasi Aktif" : "Notifikasi Nonaktif",
+                    description: `Notifikasi status ${checked ? "diaktifkan" : "dinonaktifkan"}`,
+                  });
+                }
               }}
             />
           </div>
@@ -518,12 +536,18 @@ export default function Settings() {
             </div>
             <Switch
               checked={notifications.reminder}
-              onCheckedChange={(checked) => {
+              onCheckedChange={async (checked) => {
                 setNotifications(prev => ({ ...prev, reminder: checked }));
-                toast({
-                  title: checked ? "Pengingat Aktif" : "Pengingat Nonaktif",
-                  description: `Pengingat tiket ${checked ? "diaktifkan" : "dinonaktifkan"}`,
-                });
+                const { error } = await supabase.from("profiles").update({ notify_reminder: checked }).eq("id", (await supabase.auth.getUser()).data.user?.id);
+                if (error) {
+                  toast({ title: "Gagal menyimpan", description: error.message, variant: "destructive" });
+                  setNotifications(prev => ({ ...prev, reminder: !checked }));
+                } else {
+                  toast({
+                    title: checked ? "Pengingat Aktif" : "Pengingat Nonaktif",
+                    description: `Pengingat tiket ${checked ? "diaktifkan" : "dinonaktifkan"}`,
+                  });
+                }
               }}
             />
           </div>
@@ -546,25 +570,37 @@ export default function Settings() {
             </div>
             <Switch
               checked={autoBackup}
-              onCheckedChange={(checked) => {
+              onCheckedChange={async (checked) => {
                 setAutoBackup(checked);
-                toast({
-                  title: checked ? "Backup Aktif" : "Backup Nonaktif",
-                  description: `Backup otomatis ${checked ? "diaktifkan" : "dinonaktifkan"}`,
-                });
+                const { error } = await supabase.from("profiles").update({ auto_backup: checked }).eq("id", (await supabase.auth.getUser()).data.user?.id);
+                if (error) {
+                  toast({ title: "Gagal menyimpan", description: error.message, variant: "destructive" });
+                  setAutoBackup(!checked);
+                } else {
+                  toast({
+                    title: checked ? "Backup Aktif" : "Backup Nonaktif",
+                    description: `Backup otomatis ${checked ? "diaktifkan" : "dinonaktifkan"}`,
+                  });
+                }
               }}
             />
           </div>
           <Separator />
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={handleExportData} disabled={isExporting}>
-              {isExporting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
-              Export Data
-            </Button>
-            <Button variant="outline" onClick={handleImportData}>
-              <Upload className="w-4 h-4 mr-2" />
-              Import Data
-            </Button>
+          <div className="space-y-2">
+            <p className="text-sm text-muted-foreground bg-blue-50 text-blue-700 p-3 rounded-md flex items-center gap-2">
+              <Database className="w-4 h-4" />
+              Info: File backup akan disimpan ke penyimpanan lokal (folder Downloads) perangkat Anda.
+            </p>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={handleExportData} disabled={isExporting}>
+                {isExporting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
+                Export Data
+              </Button>
+              <Button variant="outline" onClick={handleImportData}>
+                <Upload className="w-4 h-4 mr-2" />
+                Import Data
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>

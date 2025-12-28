@@ -6,6 +6,10 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
+
+export type AppRole = "admin" | "staff" | "tech_support" | "psd" | "viewer"
+export type UserRole = "admin" | "staff" | "tech_support" | "psd" | "viewer"
+
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
@@ -22,7 +26,7 @@ export type Database = {
           id: string
           name: string
           nik: string
-          role: Database["public"]["Enums"]["user_role"] | "customer_service"
+          role: UserRole | "customer_service"
           updated_at: string
         }
         Insert: {
@@ -32,7 +36,7 @@ export type Database = {
           id?: string
           name: string
           nik: string
-          role?: Database["public"]["Enums"]["user_role"] | "customer_service"
+          role?: UserRole | "customer_service"
           updated_at?: string
         }
         Update: {
@@ -42,7 +46,7 @@ export type Database = {
           id?: string
           name?: string
           nik?: string
-          role?: Database["public"]["Enums"]["user_role"] | "customer_service"
+          role?: UserRole | "customer_service"
           updated_at?: string
         }
         Relationships: []
@@ -138,6 +142,33 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      company_settings: {
+        Row: {
+          id: number
+          name: string
+          email: string | null
+          phone: string | null
+          website: string | null
+          updated_at: string
+        }
+        Insert: {
+          id?: number
+          name: string
+          email?: string | null
+          phone?: string | null
+          website?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          name?: string
+          email?: string | null
+          phone?: string | null
+          website?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -435,6 +466,10 @@ export type Database = {
             name: string
             nik: string | null
             updated_at: string
+            notify_email: boolean | null
+            notify_status: boolean | null
+            notify_reminder: boolean | null
+            auto_backup: boolean | null
           }
           Insert: {
             branch?: string | null
@@ -444,6 +479,10 @@ export type Database = {
             name: string
             nik?: string | null
             updated_at?: string
+            notify_email?: boolean | null
+            notify_status?: boolean | null
+            notify_reminder?: boolean | null
+            auto_backup?: boolean | null
           }
           Update: {
             branch?: string | null
@@ -453,6 +492,10 @@ export type Database = {
             name?: string
             nik?: string | null
             updated_at?: string
+            notify_email?: boolean | null
+            notify_status?: boolean | null
+            notify_reminder?: boolean | null
+            auto_backup?: boolean | null
           }
           Relationships: []
         }
@@ -558,19 +601,19 @@ export type Database = {
           Row: {
             created_at: string
             id: string
-            role: Database["public"]["Enums"]["app_role"]
+            role: AppRole
             user_id: string
           }
           Insert: {
             created_at?: string
             id?: string
-            role: Database["public"]["Enums"]["app_role"]
+            role: AppRole
             user_id: string
           }
           Update: {
             created_at?: string
             id?: string
-            role?: Database["public"]["Enums"]["app_role"]
+            role?: AppRole
             user_id?: string
           }
           Relationships: []
@@ -962,15 +1005,18 @@ export type Database = {
       Functions: {
         has_role: {
           Args: {
-            _role: Database["public"]["Enums"]["app_role"]
+            _role: AppRole
             _user_id: string
           }
           Returns: boolean
         }
       }
       Enums: {
-        app_role: "admin" | "staff" | "tech_support" | "psd" | "viewer"
-        user_role: "admin" | "staff" | "tech_support" | "psd" | "viewer"
+        app_role: AppRole
+        user_role: UserRole
+      }
+      Views: {
+        [_ in never]: never
       }
       CompositeTypes: {
         [_ in never]: never
