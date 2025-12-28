@@ -367,8 +367,8 @@ export default function CreateTicket() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Tahun *</Label>
-              <Select value={selectedYear} onValueChange={setSelectedYear} required>
+              <Label>Tahun</Label>
+              <Select value={selectedYear} onValueChange={setSelectedYear}>
                 <SelectTrigger>
                   <SelectValue placeholder="Tahun" />
                 </SelectTrigger>
@@ -401,12 +401,12 @@ export default function CreateTicket() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="odometer">Odometer (KM) *</Label>
-              <Input id="odometer" name="odometer" type="number" placeholder="45000" required />
+              <Label htmlFor="odometer">Odometer (KM)</Label>
+              <Input id="odometer" name="odometer" type="number" placeholder="45000" />
             </div>
             <div className="space-y-2">
-              <Label>Tipe Transmisi *</Label>
-              <Select value={selectedTransmission} onValueChange={setSelectedTransmission} required>
+              <Label>Tipe Transmisi</Label>
+              <Select value={selectedTransmission} onValueChange={setSelectedTransmission}>
                 <SelectTrigger>
                   <SelectValue placeholder="Pilih transmisi" />
                 </SelectTrigger>
@@ -418,8 +418,8 @@ export default function CreateTicket() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Jenis BBM *</Label>
-              <Select value={selectedFuel} onValueChange={setSelectedFuel} required>
+              <Label>Jenis BBM</Label>
+              <Select value={selectedFuel} onValueChange={setSelectedFuel}>
                 <SelectTrigger>
                   <SelectValue placeholder="Pilih jenis BBM" />
                 </SelectTrigger>
@@ -461,7 +461,7 @@ export default function CreateTicket() {
               </Popover>
             </div>
             <div className="space-y-2 md:col-span-3">
-              <Label htmlFor="lastServiceItems">Item Servis Terakhir</Label>
+              <Label htmlFor="lastServiceItems">Item Transaksi Terakhir</Label>
               <Textarea
                 id="lastServiceItems"
                 name="lastServiceItems"

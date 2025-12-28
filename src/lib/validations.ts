@@ -27,9 +27,8 @@ export const vehicleSchema = z.object({
     .nullable(),
   vehiclePlateNumber: z
     .string()
-    .regex(/^[A-Z]{1,2}\s?\d{1,4}\s?[A-Z]{1,3}$/, "Format plat nomor tidak valid (contoh: B 1234 ABC)")
-    .optional()
-    .or(z.literal("")),
+    .min(1, "Nomor Polisi wajib diisi")
+    .regex(/^[A-Z]{1,2}\s?\d{1,4}\s?[A-Z]{1,3}$/, "Format plat nomor tidak valid (contoh: B 1234 ABC)"),
   vehicleVin: z
     .string()
     .length(17, "VIN harus 17 karakter")
