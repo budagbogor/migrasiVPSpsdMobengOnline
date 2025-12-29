@@ -323,7 +323,36 @@ const MasterDiagnosis: React.FC = () => {
 
   return (
     <div className="min-h-screen pb-12">
-      <div className="max-w-7xl mx-auto px-4 py-8"><div className="flex items-center justify-between mb-8"><div><h1 className="text-3xl font-bold text-slate-800">Master Diagnosis <span className="text-[#0071BC]">AI</span></h1><p className="text-sm text-slate-500 mt-1">Sistem Diagnosis Otomotif Berbasis AI</p></div><button onClick={() => setView(view === 'history' ? 'main' : 'history')} className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm transition-all ${view === 'history' ? 'bg-[#0071BC]/10 text-[#0071BC]' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}>{view === 'history' ? <ArrowLeft size={16} /> : <Database size={16} />}{view === 'history' ? 'Kembali' : 'Database Riwayat'}</button></div>
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-slate-800">
+              Master Diagnosis <span className="text-[#0071BC]">AI</span>
+            </h1>
+            <p className="text-sm text-slate-500 mt-1">Sistem Diagnosis Otomotif Berbasis AI</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <a
+              href="https://aistudio.google.com/apps/drive/1MT6rrXGrnTmuy0wLSibKtosuKVoqlwtt?fullscreenApplet=true"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all"
+            >
+              <ExternalLink size={16} />
+              Alt Master Diagnosis
+            </a>
+            <button
+              onClick={() => setView(view === 'history' ? 'main' : 'history')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm transition-all ${view === 'history'
+                  ? 'bg-[#0071BC]/10 text-[#0071BC]'
+                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                }`}
+            >
+              {view === 'history' ? <ArrowLeft size={16} /> : <Database size={16} />}
+              {view === 'history' ? 'Kembali' : 'Database Riwayat'}
+            </button>
+          </div>
+        </div>
         {view === 'history' ? (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
             <h2 className="text-2xl font-bold text-slate-800">Riwayat Diagnosa</h2>
