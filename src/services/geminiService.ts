@@ -251,10 +251,17 @@ export async function generateDiagnosis(
         }
 
         const data = await response.json();
+
+        // Validate response structure
+        if (!data || !data.choices || !Array.isArray(data.choices) || data.choices.length === 0) {
+            console.error('❌ Invalid API response structure:', data);
+            throw new Error('Invalid response structure from API');
+        }
+
         const text = data.choices[0]?.message?.content;
 
         if (!text) {
-            console.error('❌ No content in API response');
+            console.error('❌ No content in API response:', data.choices[0]);
             throw new Error('No content in response');
         }
 
