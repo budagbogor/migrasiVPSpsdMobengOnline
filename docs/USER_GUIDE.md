@@ -344,53 +344,137 @@ Buku Pintar adalah database spesifikasi kendaraan.
 
 ## Master Diagnosis
 
-Master Diagnosis adalah tool eksternal berbasis AI dari Google AI Studio untuk membantu diagnosis kendaraan.
+Master Diagnosis adalah sistem diagnosis otomotif berbasis AI yang terintegrasi langsung dalam aplikasi untuk membantu diagnosis kendaraan secara akurat dan cepat.
 
 ### Mengakses Master Diagnosis
 
 1. Klik **"Master Diagnosis"** di sidebar (ikon Stethoscope)
-2. Tool akan terbuka di tab baru browser
-3. Anda akan diarahkan ke Google AI Studio Master Diagnosis
+2. Halaman diagnosis akan terbuka dalam aplikasi
+3. Sistem siap digunakan untuk diagnosis kendaraan
 
 ### Fitur Master Diagnosis
 
-Tool ini menyediakan:
-- **AI-Powered Diagnosis**: Diagnosis kendaraan berbasis kecerdasan buatan
-- **Step-by-Step Process**: Proses diagnosis terstruktur dengan 3 langkah
-- **Vehicle Identification**: Identifikasi kendaraan berdasarkan merek, model, tipe mesin
-- **DTC Code Analysis**: Analisis kode DTC untuk akurasi diagnosis hingga 95%
-- **Comprehensive Database**: Database kendaraan pasar Indonesia 2010-2025
+- **Database Kendaraan Komprehensif**: 11 merek utama pasar Indonesia (2010-2025)
+- **AI-Powered Analysis**: Menggunakan Google Gemini 2.0 via OpenRouter API
+- **Probability Assessment**: Analisis penyebab dengan tingkat probabilitas
+- **Troubleshooting Guide**: Panduan langkah-langkah diagnosis (SOP)
+- **Parts Estimation**: Estimasi suku cadang dengan part number dan harga
+- **Labor Time**: Estimasi waktu pengerjaan (FRT)
+- **PDF Export**: Export laporan diagnosis lengkap
+- **History Tracking**: Simpan riwayat diagnosis untuk referensi
+- **Photo Analysis**: Upload foto untuk analisis visual
+- **Mock Diagnosis**: Fallback otomatis jika API key belum dikonfigurasi
 
 ### Cara Menggunakan
 
-1. **Step 1 - Identifikasi Kendaraan**:
-   - Pilih merek kendaraan
-   - Pilih model kendaraan
-   - Pilih tipe mesin
-   - Pilih transmisi (Automatic/Manual)
-   - Masukkan kilometer kendaraan
-   - Pilih jenis bahan bakar
+#### Step 1 - Identifikasi Kendaraan
 
-2. **Step 2 - Input Gejala** (di tool):
-   - Masukkan gejala atau keluhan
-   - Masukkan kode DTC jika ada
-   - Berikan informasi tambahan
+1. Pilih **Merek** kendaraan dari dropdown (atau input manual untuk merek tidak terdaftar)
+2. Pilih **Model** kendaraan
+3. Pilih **Tipe Mesin** (contoh: 1.5L 2NR-VE Dual VVT-i)
+4. Pilih **Transmisi** (Automatic/Manual/AMT/DCT)
+5. Masukkan **Kilometer** kendaraan (contoh: 120.000)
+6. Pilih **Jenis Bahan Bakar** (Bensin/Diesel/Hybrid/Electric)
+7. Klik **"Lanjutkan"**
 
-3. **Step 3 - Hasil Diagnosis** (di tool):
-   - Lihat hasil analisis AI
-   - Dapatkan rekomendasi perbaikan
-   - Simpan hasil diagnosis
+> **Tip**: Untuk kendaraan yang tidak ada di database, gunakan tombol "Input Manual" untuk memasukkan data secara manual.
+
+#### Step 2 - Detail Diagnosa Tajam
+
+1. **Keluhan Utama**:
+   - Ketik deskripsi keluhan secara detail
+   - Atau gunakan tombol "Gunakan Audio" untuk input suara (fitur akan datang)
+
+2. **Parameter Tajam**:
+   - **Suhu Mesin**: Cold Start / Normal / Overheat
+   - **Kondisi**: Idle / Akselerasi / Cruising / Deselerasi
+   - **Lingkungan/Beban**: Normal / Macet / Tanjakan / Hujan
+   - **Frekuensi**: Terus-menerus / Kadang-kadang / Sekali
+
+3. **Service Terakhir**: Masukkan item service terakhir (penting untuk analisis)
+
+4. **Lampu Check Engine**:
+   - Centang jika lampu MIL menyala
+   - Masukkan kode DTC jika ada (contoh: P0301)
+
+5. **Visual Evidence**:
+   - Upload foto busi/oli/sensor untuk analisis visual
+   - Klik area upload atau drag & drop
+
+6. Klik **"Mulai Diagnosa Master"**
+
+#### Step 3 - Hasil Diagnosis
+
+Sistem akan menampilkan:
+
+1. **Analisa Master Technician**:
+   - Analisis mendalam tentang masalah
+   - Sistem yang terpengaruh
+   - Hubungan gejala dengan kondisi berkendara
+
+2. **Probabilitas Penyebab**:
+   - Grafik bar menampilkan penyebab berdasarkan probabilitas
+   - Deskripsi detail setiap penyebab
+   - Tingkat probabilitas dalam persentase
+
+3. **Guided Inspection (SOP)**:
+   - Langkah-langkah troubleshooting terstruktur
+   - Instruksi detail untuk setiap langkah
+   - Nilai normal dan spesifikasi yang harus dicek
+
+4. **Tools & Estimasi**:
+   - Daftar tools yang dibutuhkan
+   - Estimasi waktu pengerjaan (FRT)
+
+5. **Parts Compatibility**:
+   - Daftar suku cadang yang mungkin dibutuhkan
+   - Part number OEM/aftermarket
+   - Estimasi harga dalam Rupiah
+
+### Menyimpan & Export Diagnosis
+
+1. **Simpan ke Database**:
+   - Klik tombol "Simpan Database"
+   - Diagnosis akan tersimpan di riwayat lokal
+
+2. **Export PDF Report**:
+   - Klik tombol "PDF Report"
+   - Laporan lengkap akan terdownload
+   - Berisi semua informasi diagnosis
+
+3. **Lihat Riwayat**:
+   - Klik tombol "Database Riwayat"
+   - Lihat semua diagnosis yang pernah dilakukan
+   - Klik item untuk memuat kembali
 
 ### Tips Penggunaan
 
-- Masukkan informasi kendaraan selengkap mungkin untuk hasil akurat
-- Jika ada kode DTC, pastikan memasukkannya untuk akurasi lebih tinggi
-- Gunakan hasil diagnosis sebagai referensi, bukan keputusan final
-- Konsultasikan dengan mekanik profesional untuk perbaikan
+1. **Pilih data kendaraan se-spesifik mungkin** agar AI dapat mengakses basis data komponen yang tepat
+2. **Masukkan kode DTC** jika lampu MIL menyala untuk akurasi diagnosa sensorik hingga 95%
+3. **Isi Parameter Tajam** (Suhu, Kondisi) untuk membantu AI melakukan eliminasi penyebab
+4. **Klik ikon 📖** di samping model untuk akses cepat dokumen teknis
+5. **Upload foto** untuk analisis visual yang lebih akurat
+
+### Konfigurasi API Key (Opsional)
+
+Untuk menggunakan AI diagnosis yang sebenarnya:
+
+1. Dapatkan API key dari [OpenRouter](https://openrouter.ai/)
+2. Tambahkan ke file `.env`:
+   ```
+   VITE_OPENROUTER_API_KEY=your-api-key-here
+   VITE_AI_MODEL=google/gemma-2-27b-it:free
+   ```
+3. Restart aplikasi
+
+> **Note**: Jika API key tidak dikonfigurasi, sistem akan menggunakan mock diagnosis sebagai fallback.
 
 ### Catatan Penting
 
-> **Note**: Master Diagnosis adalah tool eksternal yang dikelola oleh Google AI Studio. Pastikan Anda memiliki koneksi internet yang stabil untuk mengaksesnya.
+- Hasil diagnosis adalah **referensi teknis**, bukan keputusan final
+- Selalu **konsultasikan dengan mekanik profesional** untuk perbaikan
+- **Simpan hasil diagnosis** untuk dokumentasi dan referensi
+- Gunakan **PDF export** untuk sharing dengan tim atau customer
 
 ## Tire Data Management
 

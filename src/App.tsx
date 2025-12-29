@@ -35,6 +35,7 @@ import TireDataManagement from "./pages/TireDataManagement";
 import ForumPage from "./pages/forum/ForumPage";
 import ThreadDetail from "./pages/forum/ThreadDetail";
 import { ForumLayout } from "./components/layout/ForumLayout";
+import MasterDiagnosis from "./pages/MasterDiagnosis";
 
 const queryClient = new QueryClient();
 
@@ -188,6 +189,16 @@ const App = () => (
                 <ProtectedRoute>
                   <AppLayout>
                     <WiperFitFinder />
+                  </AppLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/master-diagnosis"
+              element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <MasterDiagnosis />
                   </AppLayout>
                 </ProtectedRoute>
               }

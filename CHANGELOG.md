@@ -5,10 +5,45 @@ All notable changes to MBTracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2025-12-29
+
+### Added
+- **Master Diagnosis - AI-Powered Integration**:
+  - Fully integrated AI diagnosis system (replaced external link)
+  - Comprehensive vehicle database for Indonesian market (2010-2025)
+  - 11 major brands: Toyota, Honda, Daihatsu, Mitsubishi, Suzuki, Nissan, Wuling, Hyundai, Mazda, Isuzu, Kia
+  - AI-powered analysis using Google Gemini 2.0 via OpenRouter API
+  - Detailed complaint input with sharp parameters (temperature, condition, frequency)
+  - Probability-based cause analysis
+  - Step-by-step troubleshooting guide (SOP)
+  - Parts estimation with part numbers and prices
+  - Labor time estimation (FRT)
+  - PDF report export with comprehensive diagnosis
+  - History tracking in localStorage
+  - Photo upload for visual analysis
+  - Voice input placeholder for future implementation
+  - Mock diagnosis fallback when API key not configured
+
+### Changed
+- Master Diagnosis menu item now opens internal page instead of external link
+- Removed external link to Google AI Studio
+- Updated navigation structure in AppSidebar
+
+### Technical
+- Created `src/types/masterDiagnosisTypes.ts` with TypeScript interfaces
+- Created `src/services/geminiService.ts` for OpenRouter API integration
+- Created `src/data/carDatabase.ts` with comprehensive vehicle database
+- Created `src/pages/MasterDiagnosis.tsx` main page component
+- Updated `src/App.tsx` with new route `/master-diagnosis`
+- Updated `src/components/layout/AppSidebar.tsx` navigation
+- Added dependencies: `jspdf`, `jspdf-autotable`, `recharts`
+- Added environment variables: `VITE_OPENROUTER_API_KEY`, `VITE_AI_MODEL`
+- Created `.env.example` with API key placeholders
+
 ## [1.3.1] - 2025-12-29
 
 ### Added
-- **Master Diagnosis External Link**:
+- **Master Diagnosis External Link** (DEPRECATED - replaced in v1.4.0):
   - New menu item in sidebar with Stethoscope icon
   - Direct link to Google AI Studio Master Diagnosis tool
   - Opens in new tab for better multitasking
@@ -19,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `AppSidebar.tsx` with external link menu item
 - Added `Stethoscope` and `ExternalLink` icons from lucide-react
 - Implemented proper external link security (`rel="noopener noreferrer"`)
+
 
 ## [1.3.0] - 2025-12-23
 

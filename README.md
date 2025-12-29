@@ -28,11 +28,19 @@
 - **Export Data**: Download data komplain ke format CSV
 - **Status Tracking**: Monitor status Open, Monitoring, Closed
 
-### 🩺 Master Diagnosis (NEW)
-- **External Link Integration**: Akses langsung ke Google AI Studio Master Diagnosis
-- **Quick Access**: Klik menu di sidebar untuk membuka tool diagnosis
-- **New Tab**: Membuka di tab baru untuk kemudahan multitasking
-- **AI-Powered**: Menggunakan platform Google AI Studio untuk diagnosis kendaraan
+### 🩺 Master Diagnosis (AI-Powered)
+- **Integrated AI Diagnosis**: Sistem diagnosis otomotif berbasis AI terintegrasi langsung dalam aplikasi
+- **Vehicle Identification**: Database komprehensif kendaraan Indonesia (2010-2025)
+- **Complaint Analysis**: Input detail keluhan dengan parameter tajam (suhu, kondisi, frekuensi)
+- **AI-Powered Analysis**: Menggunakan Google Gemini 2.0 via OpenRouter untuk analisis mendalam
+- **Probability Assessment**: Analisis penyebab dengan tingkat probabilitas
+- **Troubleshooting Steps**: Panduan langkah-langkah diagnosis (SOP)
+- **Parts Estimation**: Estimasi suku cadang yang dibutuhkan dengan part number
+- **Labor Time**: Estimasi waktu pengerjaan (FRT)
+- **PDF Export**: Export laporan diagnosis ke PDF
+- **History Tracking**: Simpan riwayat diagnosis di localStorage
+- **Photo Analysis**: Upload foto untuk analisis visual
+- **Voice Input**: Input keluhan via audio (placeholder)
 
 ### 🎫 Sistem Tiket (Ticket Management)
 - **Buat Tiket Baru**: Catat komplain kendaraan dengan detail lengkap
@@ -219,7 +227,11 @@ Aplikasi akan berjalan di `http://localhost:8080`
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 
-# Optional: Google Gemini API (untuk AI Chatbot)
+# OpenRouter AI (untuk Master Diagnosis)
+VITE_OPENROUTER_API_KEY=your-openrouter-api-key
+VITE_AI_MODEL=google/gemma-2-27b-it:free
+
+# Optional: Google Gemini API (untuk AI Chatbot di Buku Pintar)
 VITE_GEMINI_API_KEY=your-gemini-api-key
 
 # Required for Password Reset (Supabase Edge Functions)
