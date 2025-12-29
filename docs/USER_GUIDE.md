@@ -9,6 +9,7 @@ Panduan lengkap penggunaan aplikasi MBTracker untuk semua role pengguna.
 - [Manajemen Tiket](#manajemen-tiket)
 - [Laporan Teknik](#laporan-teknik)
 - [Buku Pintar](#buku-pintar)
+- [Master Diagnosis](#master-diagnosis)
 - [Tire Data Management](#tire-data-management)
 - [Tire Upgrade Calculator](#tire-upgrade-calculator)
 - [Wiper Fit Finder](#wiper-fit-finder)
@@ -340,6 +341,56 @@ Buku Pintar adalah database spesifikasi kendaraan.
    - "Part number filter oli untuk Honda Civic 2020?"
    - "Ukuran ban untuk Toyota Fortuner?"
 4. AI akan menjawab berdasarkan data di Buku Pintar
+
+## Master Diagnosis
+
+Master Diagnosis adalah tool eksternal berbasis AI dari Google AI Studio untuk membantu diagnosis kendaraan.
+
+### Mengakses Master Diagnosis
+
+1. Klik **"Master Diagnosis"** di sidebar (ikon Stethoscope)
+2. Tool akan terbuka di tab baru browser
+3. Anda akan diarahkan ke Google AI Studio Master Diagnosis
+
+### Fitur Master Diagnosis
+
+Tool ini menyediakan:
+- **AI-Powered Diagnosis**: Diagnosis kendaraan berbasis kecerdasan buatan
+- **Step-by-Step Process**: Proses diagnosis terstruktur dengan 3 langkah
+- **Vehicle Identification**: Identifikasi kendaraan berdasarkan merek, model, tipe mesin
+- **DTC Code Analysis**: Analisis kode DTC untuk akurasi diagnosis hingga 95%
+- **Comprehensive Database**: Database kendaraan pasar Indonesia 2010-2025
+
+### Cara Menggunakan
+
+1. **Step 1 - Identifikasi Kendaraan**:
+   - Pilih merek kendaraan
+   - Pilih model kendaraan
+   - Pilih tipe mesin
+   - Pilih transmisi (Automatic/Manual)
+   - Masukkan kilometer kendaraan
+   - Pilih jenis bahan bakar
+
+2. **Step 2 - Input Gejala** (di tool):
+   - Masukkan gejala atau keluhan
+   - Masukkan kode DTC jika ada
+   - Berikan informasi tambahan
+
+3. **Step 3 - Hasil Diagnosis** (di tool):
+   - Lihat hasil analisis AI
+   - Dapatkan rekomendasi perbaikan
+   - Simpan hasil diagnosis
+
+### Tips Penggunaan
+
+- Masukkan informasi kendaraan selengkap mungkin untuk hasil akurat
+- Jika ada kode DTC, pastikan memasukkannya untuk akurasi lebih tinggi
+- Gunakan hasil diagnosis sebagai referensi, bukan keputusan final
+- Konsultasikan dengan mekanik profesional untuk perbaikan
+
+### Catatan Penting
+
+> **Note**: Master Diagnosis adalah tool eksternal yang dikelola oleh Google AI Studio. Pastikan Anda memiliki koneksi internet yang stabil untuk mengaksesnya.
 
 ## Tire Data Management
 

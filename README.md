@@ -28,6 +28,12 @@
 - **Export Data**: Download data komplain ke format CSV
 - **Status Tracking**: Monitor status Open, Monitoring, Closed
 
+### 🩺 Master Diagnosis (NEW)
+- **External Link Integration**: Akses langsung ke Google AI Studio Master Diagnosis
+- **Quick Access**: Klik menu di sidebar untuk membuka tool diagnosis
+- **New Tab**: Membuka di tab baru untuk kemudahan multitasking
+- **AI-Powered**: Menggunakan platform Google AI Studio untuk diagnosis kendaraan
+
 ### 🎫 Sistem Tiket (Ticket Management)
 - **Buat Tiket Baru**: Catat komplain kendaraan dengan detail lengkap
 - **Tracking Status**: Monitor status tiket dari Open → In Progress → Resolved → Closed

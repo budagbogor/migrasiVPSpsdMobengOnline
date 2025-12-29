@@ -5,6 +5,21 @@ All notable changes to MBTracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2025-12-29
+
+### Added
+- **Master Diagnosis External Link**:
+  - New menu item in sidebar with Stethoscope icon
+  - Direct link to Google AI Studio Master Diagnosis tool
+  - Opens in new tab for better multitasking
+  - External link indicator icon for user clarity
+  - Secure external link with proper rel attributes
+
+### Technical
+- Updated `AppSidebar.tsx` with external link menu item
+- Added `Stethoscope` and `ExternalLink` icons from lucide-react
+- Implemented proper external link security (`rel="noopener noreferrer"`)
+
 ## [1.3.0] - 2025-12-23
 
 ### Added
