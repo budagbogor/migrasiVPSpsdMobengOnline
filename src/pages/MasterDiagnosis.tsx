@@ -344,8 +344,8 @@ const MasterDiagnosis: React.FC = () => {
             <button
               onClick={() => setView(view === 'history' ? 'main' : 'history')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm transition-all ${view === 'history'
-                  ? 'bg-[#0071BC]/10 text-[#0071BC]'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                ? 'bg-[#0071BC]/10 text-[#0071BC]'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
                 }`}
             >
               {view === 'history' ? <ArrowLeft size={16} /> : <Database size={16} />}
@@ -843,6 +843,7 @@ const MasterDiagnosis: React.FC = () => {
                     <li className="flex gap-2"><span className="text-[#0071BC] font-bold">2.</span> Masukkan kode DTC jika lampu MIL menyala untuk akurasi diagnosa sensorik hingga 95%.</li>
                     <li className="flex gap-2"><span className="text-[#0071BC] font-bold">3.</span> Isi Parameter Tajam (Suhu, Kondisi) untuk membantu AI melakukan eliminasi penyebab.</li>
                     <li className="flex gap-2"><span className="text-[#0071BC] font-bold">4.</span> Klik ikon <BookOpen size={12} /> di samping model untuk akses cepat dokumen teknis.</li>
+                    <li className="flex gap-2"><span className="text-[#0071BC] font-bold">5.</span> Jika hasil diagnosis error/mock/basic mode, gunakan tombol "Alt Master Diagnosis" yang berada di atas halaman ini.</li>
                   </ul>
                 </div>
               </div>
