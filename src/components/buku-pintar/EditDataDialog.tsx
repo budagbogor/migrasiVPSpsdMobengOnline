@@ -22,6 +22,7 @@ export function EditDataDialog({ vehicle, variant, onUpdate }: EditDataDialogPro
     const [yearEnd, setYearEnd] = useState("");
     const [engineCode, setEngineCode] = useState("");
     const [transmission, setTransmission] = useState("");
+    const [engineType, setEngineType] = useState("");
 
     // Oil Specs
     const [oilViscosity, setOilViscosity] = useState("");
@@ -125,6 +126,7 @@ export function EditDataDialog({ vehicle, variant, onUpdate }: EditDataDialogPro
         setYearEnd(variant.year_end?.toString() || "");
         setEngineCode(variant.engine_code);
         setTransmission(variant.transmission);
+        setEngineType(variant.engine_type || "");
 
         // Oil
         setOilViscosity(variant.specifications.engine_oil.viscosity_options?.[0] || "");
@@ -271,6 +273,7 @@ export function EditDataDialog({ vehicle, variant, onUpdate }: EditDataDialogPro
             ...variant,
             name: variantName,
             transmission: (transmission as "AT" | "MT" | "CVT" | "DCT" | "Manual" | "Automatic") || variant.transmission,
+            engine_type: engineType as any || variant.engine_type,
             year_start: yearStart ? Number(yearStart) : variant.year_start,
             year_end: yearEnd ? Number(yearEnd) : variant.year_end,
             engine_code: engineCode || variant.engine_code,
@@ -416,6 +419,24 @@ export function EditDataDialog({ vehicle, variant, onUpdate }: EditDataDialogPro
                                 <SelectItem value="MT">Manual (MT)</SelectItem>
                                 <SelectItem value="CVT">CVT</SelectItem>
                                 <SelectItem value="DCT">DCT</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label>Type Mesin</Label>
+                        <Select value={engineType} onValueChange={setEngineType}>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Pilih Type Mesin" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Bensin">Bensin</SelectItem>
+                                <SelectItem value="Diesel">Diesel</SelectItem>
+                                <SelectItem value="Hybrid">Hybrid</SelectItem>
+                                <SelectItem value="Listrik">Listrik</SelectItem>
+                                <SelectItem value="Gas">Gas</SelectItem>
+                                <SelectItem value="Bensin Turbo">Bensin Turbo</SelectItem>
+                                <SelectItem value="Diesel Turbo">Diesel Turbo</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
