@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useAuth } from "@/contexts/AuthContext";
 import { MessageCircle, X, Send, Loader2, Bot, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,10 +16,9 @@ type Message = {
 };
 
 export function ChatAssistant() {
-    const { profile, user } = useAuth();
+    const { profile, user, roles } = useAuth();
 
-    // Only show for authenticated users
-    if (!user) return null;
+
 
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState<Message[]>([
@@ -54,6 +55,9 @@ export function ChatAssistant() {
         }
     }, [messages, isOpen]);
 
+    // Only show for authenticated users
+    if (!user) return null;
+
     const handleSend = async () => {
         if (!input.trim()) return;
 
@@ -62,11 +66,14 @@ export function ChatAssistant() {
         setInput("");
         setIsLoading(true);
 
+
+
         try {
             const { data, error } = await supabase.functions.invoke('chat-assistant', {
                 body: {
                     messages: [...messages, userMessage],
-                    userName: profile?.name
+                    userName: profile?.name,
+                    userRole: roles[0] || 'viewer'
                 }
             });
 
@@ -136,7 +143,24 @@ export function ChatAssistant() {
                                         ? "bg-primary text-primary-foreground"
                                         : "bg-muted text-foreground"
                                         }`}>
-                                        {msg.content}
+                                        <ReactMarkdown
+                                            remarkPlugins={[remarkGfm]}
+                                            components={{
+                                                a: ({ node, ...props }) => {
+                                                    const isInternal = props.href && (props.href.startsWith('/') || props.href.startsWith('#'));
+                                                    return (
+                                                        <a
+                                                            {...props}
+                                                            className="text-blue-200 underline hover:text-blue-100 transition-colors"
+                                                            target={isInternal ? undefined : "_blank"}
+                                                            rel={isInternal ? undefined : "noopener noreferrer"}
+                                                        />
+                                                    );
+                                                }
+                                            }}
+                                        >
+                                            {msg.content}
+                                        </ReactMarkdown>
                                     </div>
                                 </div>
                             ))}

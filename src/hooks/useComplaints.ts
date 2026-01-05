@@ -64,12 +64,13 @@ export function useComplaintStats() {
       );
 
       return {
-        total: thisMonthComplaints.length,
+        total: complaints.length,
         open: complaints.filter(
           (c) => !["closed", "cancelled"].includes(c.status)
         ).length,
         inProgress: complaints.filter((c) => c.status === "in_progress").length,
-        closed: thisMonthComplaints.filter((c) => c.status === "closed").length,
+        closed: complaints.filter((c) => c.status === "closed").length,
+        thisMonth: thisMonthComplaints.length, // Optional: adding this if needed later
         byCategory: getCategoryStats(complaints),
         byBranch: getBranchStats(complaints),
       };

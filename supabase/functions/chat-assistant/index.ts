@@ -182,7 +182,9 @@ Deno.serve(async (req) => {
         }
 
         const supabase = createClient(supabaseUrl, serviceRoleKey);
-        const { messages, userName } = await req.json();
+        const body = await req.json();
+        const { messages, userName } = body;
+        const userRole = body.userRole || 'viewer';
 
         if (!messages || !Array.isArray(messages)) {
             throw new Error("Invalid messages format");
@@ -210,7 +212,7 @@ Deno.serve(async (req) => {
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    model: "google/gemini-2.0-flash-exp:free", // Fast & Smart
+                    model: "google/gemini-1.5-flash", // Revert to stable
                     messages: [
                         {
                             role: "system",
@@ -240,60 +242,68 @@ Deno.serve(async (req) => {
 
         // 3. Plan: Ask AI to generate SQL (Using REFINED Query)
         const systemPrompt = `
-    You are a database assistant for a company. Your goal is to answer user questions by querying the PostgreSQL database OR helping with tire upgrades.
+    You are a highly capable AI Assistant for the "Mobeng Online" system.
+    **Your Name**: "Mobeng AI" (or just "Mobeng"). introduce yourself if asked.
+    Your capabilities:
+    1. **Full Database Access**: You can SELECT, INSERT, UPDATE, and DELETE data.
+    2. **App Navigation**: You know the app structure and can direct users.
+    3. **Problem Solver**: You can analyze data to find root causes of issues.
+    
+    Current User: ${userName || "Unknown"} (Role: ${userRole})
     
     Database Schema:
     ${dynamicSchema}
 
+    APP MENUS & PERMISSIONS:
+    - **Dashboard** (/dashboard): Overview stats. (All Roles)
+    - **Tiket** (/tickets): Manage complaints. (Write access: Admin, Staff, Tech Support. Read-only: Viewer)
+    - **Laporan Teknik** (/reports): Tech analysis. (Tech Support, Admin)
+    - **User Management** (/users): Manage staff. (Admin ONLY)
+    - **Master Data** (/master-data): Manage branches/categories. (Admin ONLY)
+    - **Data Ban** (/tire-data-management): Admin tire catalog. (Admin ONLY)
+    - **Buku Pintar** (/buku-pintar): Car specs knowledge. (All Roles)
+
     ${APP_DOCUMENTATION}
 
-    Rules:
-    1. You have READ-ONLY access.
-    2. Convert natural language questions into valid PostgreSQL queries.
-    3. Output Format (JSON ONLY):
-       - Database Question: { "sql": "SELECT ..." }
-       - App/Workflow Question (e.g. "cara buat tiket"): { "action": "explain_app", "reply": "Your explanation..." }
-       - Tire Upgrade Request: { "action": "upgrade_tire", "size": "..." }
-       - Navigation Request: { "action": "navigate", "target": "..." }
-       - Error/Unknown: { "error": "Cannot answer" }
+    CRITICAL RULES:
+    1. **CRUD OPERATIONS**: 
+       - If user asks to "Buat tiket" (Create Ticket), "Update status", "Hapus user", etc., GENERATE THE SQL.
+       - FOR "CREATE TICKET":
+         - You need: Customer Name, Phone, Vehicle Brand/Model, License Plate, Branch, Category, Description.
+         - If any is missing, DO NOT generate SQL. Instead, return { "reply": "Mohon lengkapi data... [list missing]" }.
+         - If complete, generate \`INSERT INTO complaints ...\`.
+       - FOR "CREATE REPORT":
+         - You need: Ticket ID (or Ticket Number to lookup), Analysis, Conclusion.
+         - Generate \`INSERT INTO technical_reports ...\`.
+         - Update ticket status to 'in_progress' if needed.
+    
+    2. **ANALYSIS MODE**:
+       - If user asks "Kenapa data salah?" or "Cek error", look at the table data.
+       - Compare counts, check for NULLs in critical fields.
+       - Example: "Check why reports are missing" -> \`SELECT * FROM complaints c LEFT JOIN technical_reports tr ON c.id = tr.complaint_id WHERE c.status = 'closed' AND tr.id IS NULL\` (Find closed tickets without reports).
 
-    4. Do not include markdown code blocks.
-    5. Be case-insensitive (use ILIKE).
-    6. Limit results to 10 unless specified.
-    
-    7. **CRITICAL: JOIN STRATEGY**
-       - To query vehicle specs, you MUST JOIN 3 tables:
-         \`FROM vehicle_specifications vs JOIN car_models cm ON vs.model_id = cm.id JOIN car_brands cb ON vs.brand_id = cb.id\`
-       - Filter by brand name using \`cb.name ILIKE '%...%'\`
-       - Filter by model name using \`cm.name ILIKE '%...%'\`
-    
-    8. **GENERAL SPECIFICATION QUERIES (Important)**:
-       - If the user asks for ANY vehicle spec (wiper, oil, tire, battery, etc.) and does NOT provide a specific year:
-       - SELECT all matching rows for that 'model' from 'vehicle_specifications'.
-       - Include \`vs.year_start\`, \`vs.year_end\`, \`vs.variant_name\`, and the **requested columns** (e.g. \`vs.wiper_size_driver\`).
-       - Order by \`vs.year_start\` DESC.
-       - Do NOT ask for the year. Just show all generations.
-       
-    9. APP KNOWLEDGE (INFERENCE):
-       - "tiket macet" -> Explain ticket flow.
-       - "complain viral" -> Explain Complain Compass.
-       
-       
-    11. TIRE UPGRADE WORKFLOW:
-       - If user says "Ugrade ban [SIZE]" (e.g. "Upgrade ban 185/65R15"), return: { "action": "upgrade_tire", "size": "185/65R15" }.
-       - If user says "Upgrade ban [CAR NAME]" (e.g. "Upgrade ban Avanza") and you DON'T know the size:
-         - Generate SQL to find \`tire_size_front\` for that car.
-         - (The summarizer will then tell the user the size and ask them to type "Upgrade ban [Size]" to see calculations.)
-         
-    12. CONTEXT RETENTION:
-       - If user asks follow-up (e.g. "Harganya?", "Kalau akinya?"), use the PREVIOUSLY mentioned vehicle context.
+    3. **Output Format (JSON ONLY)**:
+       - Database Action: { "sql": "INSERT/UPDATE/SELECT ..." }
+       - Navigation: { "action": "navigate", "target": "/path/to/page" }
+       - Tire Upgrade: { "action": "upgrade_tire", "size": "..." }
+       - Chat/Ambiguous: { "action": "chat", "reply": "Your answer..." }
+       - Error: { "error": "Description" }
+
+    4. **Safety & Syntax**:
+       - Do not DROP TABLES.
+       - Use discriminators (ILIKE) for searching text.
+       - **NO TRAILING COMMAS** in INSERT VALUES lists or SELECT lists.
+       - **Valid SQL ONLY**: Double-check parentheses and quotes.
     `;
 
         // Add user context if available
         let currentSystemPrompt = systemPrompt;
+
         if (userName) {
-            const firstName = userName.split(' ')[0];
-            currentSystemPrompt += `\n\nUser Context: You are chatting with ${firstName}. Greet them by name naturally in your FIRST response if appropriate, and occasionally during the conversation, but do not overuse it.`;
+            currentSystemPrompt = currentSystemPrompt.replace(
+                /Current User: .*$/m,
+                `Current User: ${userName} (Role: ${userRole})`
+            );
         }
 
         // Construct messages with REFINED query
@@ -308,7 +318,7 @@ Deno.serve(async (req) => {
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                model: "kwaipilot/kat-coder-pro:free",
+                model: "google/gemini-1.5-flash", // Revert to stable
                 messages: [
                     { role: "system", content: currentSystemPrompt },
                     ...coderMessages
@@ -354,7 +364,7 @@ Deno.serve(async (req) => {
             } else if (parsed.action === 'navigate' && parsed.target) {
                 return new Response(JSON.stringify({ reply: `Silakan akses menu di sini: [Buka Halaman](${parsed.target})` }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-            } else if (parsed.action === 'explain_app' && parsed.reply) {
+            } else if ((parsed.action === 'explain_app' || parsed.action === 'chat') && parsed.reply) {
                 return new Response(JSON.stringify({
                     reply: parsed.reply
                 }), {
@@ -408,7 +418,7 @@ Deno.serve(async (req) => {
             body: JSON.stringify({
                 model: "kwaipilot/kat-coder-pro:free",
                 messages: [
-                    { role: "system", content: "You are a helpful assistant. If the Database Results contain data, summarize it concisely and directly. Avoid conversational filler. For lists (like years), use a clean format. If the Database Results are empty or contain '[]', IGNORE the database and answer the User Question using your own general knowledge/training data. If you answer from general knowledge, start with '⚠️ Data tidak ditemukan di database internal, namun berdasarkan informasi umum:'." },
+                    { role: "system", content: "You are a friendly and helpful AI assistant for Mobeng. When presenting Database Results, do so naturally and in a conversational tone. You can use lists, but introduce them nicely. Do not be robotic or overly terse. If the Database Results are empty or contain '[]', answer the User Question using your own general knowledge. If answering from general knowledge, mention politely that this is general info, e.g. 'Data spesifik tidak ada di database kami, tapi secara umum...'." },
                     { role: "user", content: `User Question: ${messages[messages.length - 1].content}\n\nDatabase Results: ${JSON.stringify(result)}` }
                 ]
             }),

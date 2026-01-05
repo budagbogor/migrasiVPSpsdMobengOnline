@@ -52,7 +52,7 @@ export default function Dashboard() {
             <StatsCard
               title="Total Komplain"
               value={stats?.total || 0}
-              subtitle="Bulan ini"
+              subtitle="Total Keseluruhan"
               icon={<Ticket className="w-6 h-6" />}
             />
             <StatsCard
@@ -70,7 +70,7 @@ export default function Dashboard() {
             <StatsCard
               title="Selesai"
               value={stats?.closed || 0}
-              subtitle="Bulan ini"
+              subtitle="Total Selesai"
               icon={<CheckCircle2 className="w-6 h-6" />}
             />
           </>

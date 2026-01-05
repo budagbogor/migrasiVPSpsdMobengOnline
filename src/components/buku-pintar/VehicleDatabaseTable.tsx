@@ -114,9 +114,9 @@ export function VehicleDatabaseTable({ vehicles, onSelect, onDelete }: VehicleDa
                     </TableHeader>
                     <TableBody>
                         {paginatedData.length > 0 ? (
-                            paginatedData.map((item) => (
+                            paginatedData.map((item, index) => (
                                 <TableRow
-                                    key={item.id}
+                                    key={`${item.id}-${index}`}
                                     className="cursor-pointer hover:bg-muted/50 transition-colors"
                                     onClick={() => onSelect(item.originalVehicle, item.originalVariant)}
                                 >
