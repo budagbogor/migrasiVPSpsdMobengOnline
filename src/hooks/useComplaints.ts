@@ -30,6 +30,13 @@ export interface Complaint {
   updated_at: string;
 }
 
+export interface ComplaintStats {
+  status: string;
+  category: string;
+  branch: string;
+  created_at: string;
+}
+
 export function useComplaints() {
   return useQuery({
     queryKey: ["complaints"],
@@ -55,7 +62,9 @@ export function useComplaintStats() {
 
       if (error) throw error;
 
-      const complaints = data || [];
+      if (error) throw error;
+
+      const complaints = (data as unknown as ComplaintStats[]) || [];
       const now = new Date();
       const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
