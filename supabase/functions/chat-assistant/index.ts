@@ -178,7 +178,7 @@ Deno.serve(async (req) => {
 
         if (!openRouterApiKey) {
             // Fallback to user-provided key if env var is missing
-            openRouterApiKey = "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";
+            openRouterApiKey = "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";
         }
 
         const supabase = createClient(supabaseUrl, serviceRoleKey);
@@ -212,7 +212,7 @@ Deno.serve(async (req) => {
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    model: "google/gemini-1.5-flash", // Revert to stable
+                    model: "google/gemma-3-27b-it:free", // Upgrade to valid free model
                     messages: [
                         {
                             role: "system",
@@ -318,7 +318,7 @@ Deno.serve(async (req) => {
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                model: "google/gemini-1.5-flash", // Revert to stable
+                model: "google/gemma-3-27b-it:free", // Upgrade to valid free model
                 messages: [
                     { role: "system", content: currentSystemPrompt },
                     ...coderMessages

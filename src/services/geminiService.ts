@@ -1,8 +1,8 @@
 
 import { VehicleData, ComplaintData, DiagnosisResult } from "@/types/masterDiagnosisTypes";
 
-const OPENROUTER_API_KEY = import.meta.env.VITE_OPENROUTER_API_KEY || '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';
-const AI_MODEL = import.meta.env.VITE_AI_MODEL || 'mistralai/devstral-2512:free';
+const OPENROUTER_API_KEY = import.meta.env.VITE_OPENROUTER_API_KEY || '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';
+const AI_MODEL = import.meta.env.VITE_AI_MODEL || 'google/gemma-3-27b-it:free';
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
 // Check API key on initialization
