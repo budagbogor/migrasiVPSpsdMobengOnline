@@ -79,8 +79,9 @@ export default function CreateTicket() {
   const { data: transmissionTypes = [] } = useTransmissionTypes();
 
   // Filter sub-categories based on selected category
+  const selectedCategoryObj = complaintCategories.find(c => c.name === selectedCategory);
   const filteredSubCategories = subCategories.filter(
-    (sub) => !sub.category_id || sub.category_id === selectedCategory
+    (sub) => !sub.category_id || (selectedCategoryObj && sub.category_id === selectedCategoryObj.id)
   );
 
   const handleBrandChange = (brand: string) => {
