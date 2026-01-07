@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import VehicleData from "./VehicleData";
 import ManageTires from "./admin/ManageTires";
 import ManageForumCategories from "./admin/ManageForumCategories";
@@ -19,6 +20,7 @@ import { Plus, Edit, Trash2, Building, Tag, Layers, Loader2, Search, Car, Disc, 
 interface MasterDataItem {
   id: string;
   name: string;
+  category_id?: string | null; // For sub-categories
 }
 
 type GenericDataType = "branches" | "complaint_categories" | "sub_categories";
@@ -41,6 +43,7 @@ export default function MasterData() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<MasterDataItem | null>(null);
   const [formName, setFormName] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [isSaving, setIsSaving] = useState(false);
 
   const getTableName = (type: DataType) => type;
@@ -94,9 +97,14 @@ export default function MasterData() {
     }
 
     setIsSaving(true);
+    const payload: any = { name: formName.trim() };
+    if (activeTab === "sub_categories" && selectedCategoryId) {
+      payload.category_id = selectedCategoryId;
+    }
+
     const { error } = await supabase
       .from(getTableName(activeTab as GenericDataType) as GenericDataType)
-      .insert({ name: formName.trim() });
+      .insert(payload);
 
     if (error) {
       toast({
@@ -129,9 +137,15 @@ export default function MasterData() {
     }
 
     setIsSaving(true);
+    const payload: any = { name: formName.trim() };
+    if (activeTab === "sub_categories") {
+      // Allow updating category_id, set to null if empty
+      payload.category_id = selectedCategoryId || null;
+    }
+
     const { error } = await supabase
       .from(getTableName(activeTab as GenericDataType) as GenericDataType)
-      .update({ name: formName.trim() })
+      .update(payload)
       .eq("id", selectedItem.id);
 
     if (error) {
@@ -184,12 +198,14 @@ export default function MasterData() {
 
   const openAddDialog = () => {
     setFormName("");
+    setSelectedCategoryId("");
     setIsAddOpen(true);
   };
 
   const openEditDialog = (item: MasterDataItem) => {
     setSelectedItem(item);
     setFormName(item.name);
+    setSelectedCategoryId(item.category_id || "");
     setIsEditOpen(true);
   };
 
@@ -262,19 +278,20 @@ export default function MasterData() {
                     <TableHeader>
                       <TableRow className="bg-muted/50">
                         <TableHead className="font-semibold">Nama</TableHead>
+                        {activeTab === "sub_categories" && <TableHead className="font-semibold">Kategori Induk</TableHead>}
                         <TableHead className="font-semibold w-[100px]">Aksi</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {isLoading() ? (
                         <TableRow>
-                          <TableCell colSpan={2} className="text-center py-8">
+                          <TableCell colSpan={activeTab === "sub_categories" ? 3 : 2} className="text-center py-8">
                             <Loader2 className="w-6 h-6 animate-spin mx-auto text-muted-foreground" />
                           </TableCell>
                         </TableRow>
                       ) : filteredData.length === 0 ? (
                         <TableRow>
-                          <TableCell colSpan={2} className="text-center py-8 text-muted-foreground">
+                          <TableCell colSpan={activeTab === "sub_categories" ? 3 : 2} className="text-center py-8 text-muted-foreground">
                             {searchQuery ? "Tidak ada data yang cocok" : `Belum ada ${getLabel(activeTab).singular.toLowerCase()}`}
                           </TableCell>
                         </TableRow>
@@ -282,6 +299,11 @@ export default function MasterData() {
                         filteredData.map((item) => (
                           <TableRow key={item.id} className="hover:bg-muted/30">
                             <TableCell className="font-medium">{item.name}</TableCell>
+                            {activeTab === "sub_categories" && (
+                              <TableCell>
+                                {categories.find(c => c.id === item.category_id)?.name || "-"}
+                              </TableCell>
+                            )}
                             <TableCell>
                               <div className="flex items-center gap-1">
                                 <Button variant="ghost" size="icon" onClick={() => openEditDialog(item)}>
@@ -340,6 +362,21 @@ export default function MasterData() {
                 onKeyDown={(e) => e.key === "Enter" && handleAdd()}
               />
             </div>
+            {activeTab === "sub_categories" && (
+              <div className="space-y-2">
+                <Label>Kategori Induk</Label>
+                <Select value={selectedCategoryId} onValueChange={setSelectedCategoryId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Pilih kategori induk" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsAddOpen(false)} disabled={isSaving}>
@@ -369,6 +406,21 @@ export default function MasterData() {
                 onKeyDown={(e) => e.key === "Enter" && handleEdit()}
               />
             </div>
+            {activeTab === "sub_categories" && (
+              <div className="space-y-2">
+                <Label>Kategori Induk</Label>
+                <Select value={selectedCategoryId} onValueChange={setSelectedCategoryId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Pilih kategori induk" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsEditOpen(false)} disabled={isSaving}>

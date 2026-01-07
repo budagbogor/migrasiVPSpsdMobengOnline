@@ -78,6 +78,11 @@ export default function CreateTicket() {
   const { data: fuelTypes = [] } = useFuelTypes();
   const { data: transmissionTypes = [] } = useTransmissionTypes();
 
+  // Filter sub-categories based on selected category
+  const filteredSubCategories = subCategories.filter(
+    (sub) => !sub.category_id || sub.category_id === selectedCategory
+  );
+
   const handleBrandChange = (brand: string) => {
     setSelectedBrand(brand);
     setSelectedModel("");
@@ -509,7 +514,14 @@ export default function CreateTicket() {
                   }}
                 />
               </div>
-              <Select value={selectedCategory} onValueChange={setSelectedCategory} required>
+              <Select
+                value={selectedCategory}
+                onValueChange={(val) => {
+                  setSelectedCategory(val);
+                  setSelectedSubCategory(""); // Reset sub-category when category changes
+                }}
+                required
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="Pilih kategori" />
                 </SelectTrigger>
@@ -535,12 +547,17 @@ export default function CreateTicket() {
                   }}
                 />
               </div>
-              <Select value={selectedSubCategory} onValueChange={setSelectedSubCategory} required>
+              <Select
+                value={selectedSubCategory}
+                onValueChange={setSelectedSubCategory}
+                disabled={!selectedCategory}
+                required
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="Pilih sub-kategori" />
                 </SelectTrigger>
                 <SelectContent>
-                  {subCategories.map((sub) => (
+                  {filteredSubCategories.map((sub) => (
                     <SelectItem key={sub.id} value={sub.name}>{sub.name}</SelectItem>
                   ))}
                 </SelectContent>

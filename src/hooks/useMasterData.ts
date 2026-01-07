@@ -40,10 +40,10 @@ export function useSubCategories() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("sub_categories")
-        .select("id, name")
+        .select("id, name, category_id")
         .order("name");
       if (error) throw error;
-      return data as MasterDataItem[];
+      return data as (MasterDataItem & { category_id: string | null })[];
     },
   });
 }

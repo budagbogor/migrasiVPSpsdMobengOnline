@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useComplaintCategories } from "@/hooks/useMasterData";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Plus } from "lucide-react";
 
@@ -26,10 +28,14 @@ export function SubCategoryDialog({ open, onOpenChange, trigger, onSuccess }: Su
     const isOpen = isControlled ? open : internalOpen;
     const setIsOpen = isControlled ? onOpenChange : setInternalOpen;
 
+    const { data: categories = [] } = useComplaintCategories();
+    const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
+
     const handleOpenChange = (newOpen: boolean) => {
         setIsOpen(newOpen);
         if (!newOpen) {
             setName("");
+            setSelectedCategoryId("");
         }
     };
 
@@ -43,10 +49,22 @@ export function SubCategoryDialog({ open, onOpenChange, trigger, onSuccess }: Su
             return;
         }
 
+        if (!selectedCategoryId) {
+            toast({
+                title: "Error",
+                description: "Silakan pilih kategori induk",
+                variant: "destructive",
+            });
+            return;
+        }
+
         setIsSaving(true);
         const { error } = await supabase
             .from("sub_categories")
-            .insert({ name: name.trim() });
+            .insert({
+                name: name.trim(),
+                category_id: selectedCategoryId
+            });
 
         if (error) {
             toast({
@@ -77,7 +95,20 @@ export function SubCategoryDialog({ open, onOpenChange, trigger, onSuccess }: Su
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                     <div className="space-y-2">
-                        <Label htmlFor="subcategory-name">Nama Sub-Kategori</Label>
+                        <Label>Kategori Induk *</Label>
+                        <Select value={selectedCategoryId} onValueChange={setSelectedCategoryId}>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Pilih kategori" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {categories.map((cat) => (
+                                    <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="subcategory-name">Nama Sub-Kategori *</Label>
                         <Input
                             id="subcategory-name"
                             value={name}
