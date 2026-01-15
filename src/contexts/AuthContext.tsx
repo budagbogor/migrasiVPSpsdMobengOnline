@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
-type AppRole = "admin" | "staff" | "tech_support" | "psd" | "viewer" | "customer_service";
+type AppRole = "admin" | "staff" | "staff_cabang" | "tech_support" | "psd" | "viewer" | "customer_service";
 
 interface Profile {
   id: string;
@@ -21,6 +21,9 @@ interface AuthContextType {
   canCreateTickets: boolean;
   canCreateReports: boolean;
   isViewer: boolean;
+  isStaffCabang: boolean;
+  canEditTicket: (ticketBranch: string) => boolean;
+  canDeleteTicket: () => boolean;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string, name: string, branch?: string) => Promise<{ error: Error | null }>;
@@ -138,8 +141,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const isAdmin = roles.includes("admin");
   const isViewer = roles.includes("viewer");
+  const isStaffCabang = roles.includes("staff_cabang");
   const canCreateTickets = !isViewer && roles.length > 0;
   const canCreateReports = !isViewer && roles.length > 0;
+
+  const canEditTicket = (ticketBranch: string) => {
+    if (isAdmin || roles.includes("psd") || roles.includes("tech_support") || roles.includes("customer_service")) {
+      return true;
+    }
+    if (isStaffCabang) {
+      return ticketBranch === profile?.branch;
+    }
+    // Legacy staff role can edit all
+    if (roles.includes("staff")) {
+      return true;
+    }
+    return false;
+  };
+
+  const canDeleteTicket = () => isAdmin;
 
   return (
     <AuthContext.Provider
@@ -152,6 +172,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         canCreateTickets,
         canCreateReports,
         isViewer,
+        isStaffCabang,
+        canEditTicket,
+        canDeleteTicket,
         isLoading,
         signIn,
         signUp,
