@@ -145,7 +145,7 @@ export const tireService = {
     },
 
     async updateBrand(id: string, updates: Partial<Omit<TireBrand, 'id'>>) {
-        const dbUpdates: any = {};
+        const dbUpdates: Partial<DBTireBrand> = {};
         if (updates.name) {
             dbUpdates.name = updates.name;
             dbUpdates.slug = updates.name.toLowerCase().replace(/\s+/g, '-');
@@ -157,7 +157,8 @@ export const tireService = {
 
         const { data, error } = await supabase
             .from('tire_brands')
-            .update(dbUpdates)
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .update(dbUpdates as any)
             .eq('id', id)
             .select()
             .single();
@@ -167,7 +168,7 @@ export const tireService = {
     },
 
     async updateProduct(id: string, updates: Partial<Omit<TireProduct, 'id' | 'brandId'>>) {
-        const dbUpdates: any = {};
+        const dbUpdates: Partial<DBTireProduct> = {};
         if (updates.name) dbUpdates.name = updates.name;
         if (updates.sizes) dbUpdates.sizes = updates.sizes;
         if (updates.types) dbUpdates.types = updates.types;
@@ -181,7 +182,8 @@ export const tireService = {
 
         const { data, error } = await supabase
             .from('tire_products')
-            .update(dbUpdates)
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .update(dbUpdates as any)
             .eq('id', id)
             .select()
             .single();

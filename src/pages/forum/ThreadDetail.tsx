@@ -68,6 +68,7 @@ export default function ThreadDetailPage() {
                 content,
                 author_id: user.id,
                 attachments: attachments
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } as any);
             if (error) throw error;
         },
@@ -94,7 +95,7 @@ export default function ThreadDetailPage() {
             queryClient.invalidateQueries({ queryKey: ["forum-threads"] });
             toast({ title: "Balasan dihapus" });
         },
-        onError: (err: any) => {
+        onError: (err: Error) => {
             toast({ title: "Gagal menghapus", description: err.message, variant: "destructive" });
         }
     });

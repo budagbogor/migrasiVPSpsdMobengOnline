@@ -209,6 +209,7 @@ export async function generateDiagnosis(
     try {
         const prompt = buildDiagnosisPrompt(vehicle, complaint);
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const messages: any[] = [
             {
                 role: "user",

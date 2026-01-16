@@ -66,6 +66,7 @@ export default function ForumPage() {
 
             if (!data) return [];
 
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             return data.map((thread: any) => ({
                 ...thread,
                 reply_count: thread.posts?.[0]?.count || 0,
@@ -86,7 +87,7 @@ export default function ForumPage() {
             queryClient.invalidateQueries({ queryKey: ["forum-threads"] });
             toast({ title: "Sukses", description: "Topik berhasil dihapus" });
         },
-        onError: (error: any) => {
+        onError: (error: Error) => {
             toast({ title: "Error", description: error.message, variant: "destructive" });
         },
     });

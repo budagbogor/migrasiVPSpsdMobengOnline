@@ -320,7 +320,7 @@ export function EditDataDialog({ vehicle, variant, onUpdate }: EditDataDialogPro
                     ...(partBensinFilter ? [{ category: "Filter Bensin" as const, name: "Fuel Filter (Bensin)", part_number: partBensinFilter, compatible_brands: partBensinFilterBrands ? partBensinFilterBrands.split(",").map(b => b.trim()) : undefined, replacement_interval_km: Number(partBensinFilterInterval) || undefined }] : []),
                 ],
                 tires: tireSize ? [{
-                    location: tireLocation as any,
+                    location: tireLocation as "Depan" | "Belakang" | "Depan & Belakang",
                     size: tireSize,
                     pressure_psi_front: Number(tirePressureFront) || undefined,
                     pressure_psi_rear: Number(tirePressureRear) || undefined,
