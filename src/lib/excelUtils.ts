@@ -1,8 +1,9 @@
 import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
 
 /**
  * Downloads an Excel workbook with a specified filename.
- * Uses the native XLSX.writeFile method for maximum compatibility.
+ * Uses file-saver for maximum compatibility across browsers.
  */
 export const downloadExcel = (workbook: XLSX.WorkBook, filename: string) => {
     try {
@@ -14,20 +15,8 @@ export const downloadExcel = (workbook: XLSX.WorkBook, filename: string) => {
         // Create Blob
         const blob = new Blob([wbout], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 
-        // Create download link
-        const url = window.URL.createObjectURL(blob);
-        const anchor = document.createElement("a");
-        anchor.href = url;
-        anchor.download = filename;
-        anchor.style.display = "none";
-        document.body.appendChild(anchor);
-
-        // Trigger download
-        anchor.click();
-
-        // Cleanup
-        document.body.removeChild(anchor);
-        window.URL.revokeObjectURL(url);
+        // Use file-saver to save the file
+        saveAs(blob, filename);
 
         console.log(`Download initiated for: ${filename}`);
     } catch (error) {

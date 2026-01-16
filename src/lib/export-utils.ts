@@ -1,6 +1,8 @@
+import { saveAs } from "file-saver";
 import { Vehicle, RecommendedPart } from "@/types/buku-pintar";
 
 export function exportToCSV(vehicles: Vehicle[]) {
+    // ... headers and data logic ...
     // Define headers
     const headers = [
         "Merek",
@@ -92,14 +94,7 @@ export function exportToCSV(vehicles: Vehicle[]) {
     // Combine headers and rows
     const csvContent = [headers.join(","), ...rows].join("\n");
 
-    // Create download link
+    // Use file-saver to save the file
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    const url = URL.createObjectURL(blob);
-    link.setAttribute("href", url);
-    link.setAttribute("download", `buku_pintar_export_${new Date().toISOString().split('T')[0]}.csv`);
-    link.style.display = "none";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    saveAs(blob, `buku_pintar_export_${new Date().toISOString().split('T')[0]}.csv`);
 }
