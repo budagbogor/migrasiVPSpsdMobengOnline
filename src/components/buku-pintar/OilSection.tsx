@@ -8,6 +8,7 @@ interface OilSectionProps {
     differentialOil?: FluidSpec;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function OilSection({ engineOil, transmissionOil, differentialOil, powerSteeringOil, brakeOil, radiatorCoolant, acFreon }: any) {
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

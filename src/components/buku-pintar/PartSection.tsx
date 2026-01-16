@@ -5,7 +5,9 @@ import { Wrench } from "lucide-react";
 interface PartSectionProps {
     parts?: RecommendedPart[];
     // Legacy support (optional, can be removed if strictly migrating)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     wiper?: any;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     filters?: any;
 }
 

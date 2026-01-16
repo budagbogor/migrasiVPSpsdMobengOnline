@@ -98,7 +98,7 @@ export function exportToCSV(vehicles: Vehicle[]) {
     const url = URL.createObjectURL(blob);
     link.setAttribute("href", url);
     link.setAttribute("download", `buku_pintar_export_${new Date().toISOString().split('T')[0]}.csv`);
-    link.style.visibility = "hidden";
+    link.style.display = "none";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

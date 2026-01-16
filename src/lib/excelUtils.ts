@@ -8,8 +8,26 @@ export const downloadExcel = (workbook: XLSX.WorkBook, filename: string) => {
     try {
         console.log(`Starting Excel download: ${filename}`);
 
-        // Use XLSX.writeFile directly - this is the most reliable method
-        XLSX.writeFile(workbook, filename, { bookType: "xlsx" });
+        // Write workbook to array buffer
+        const wbout = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+
+        // Create Blob
+        const blob = new Blob([wbout], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+
+        // Create download link
+        const url = window.URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = filename;
+        anchor.style.display = "none";
+        document.body.appendChild(anchor);
+
+        // Trigger download
+        anchor.click();
+
+        // Cleanup
+        document.body.removeChild(anchor);
+        window.URL.revokeObjectURL(url);
 
         console.log(`Download initiated for: ${filename}`);
     } catch (error) {

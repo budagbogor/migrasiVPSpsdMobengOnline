@@ -78,7 +78,6 @@ export function ImportTireDataDialog({ open, onOpenChange, brands: initialBrands
             const data = await file.arrayBuffer();
             const workbook = XLSX.read(data);
             const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const jsonData = XLSX.utils.sheet_to_json(worksheet) as any[];
 
             if (jsonData.length === 0) {

@@ -2,7 +2,7 @@
 import json
 
 try:
-    with open('lint-results-5.json', 'r', encoding='utf-8') as f:
+    with open('lint-results-6.json', 'r', encoding='utf-8') as f:
         data = json.load(f)
         for file_data in data:
             for message in file_data.get('messages', []):
