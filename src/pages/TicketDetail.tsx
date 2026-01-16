@@ -77,14 +77,39 @@ export default function TicketDetail() {
   const { data: history = [] } = useQuery({
     queryKey: ["complaint_history", ticketId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      // 1. Fetch history
+      const { data: historyData, error: historyError } = await supabase
         .from("complaint_history")
         .select("*")
         .eq("complaint_id", ticketId)
         .order("performed_at", { ascending: false });
 
-      if (error) throw error;
-      return data;
+      if (historyError) throw historyError;
+
+      // 2. Fetch profiles for performed_by IDs
+      const userIds = [...new Set(historyData.map(h => h.performed_by).filter(Boolean))];
+
+      let userMap: Record<string, string> = {};
+
+      if (userIds.length > 0) {
+        const { data: profiles, error: profilesError } = await supabase
+          .from("profiles")
+          .select("id, name")
+          .in("id", userIds);
+
+        if (!profilesError && profiles) {
+          userMap = profiles.reduce((acc, profile) => {
+            acc[profile.id] = profile.name;
+            return acc;
+          }, {} as Record<string, string>);
+        }
+      }
+
+      // 3. Merge data
+      return historyData.map(item => ({
+        ...item,
+        performer_name: userMap[item.performed_by] || "System/Unknown"
+      }));
     },
     enabled: !!ticketId,
   });
@@ -470,6 +495,10 @@ export default function TicketDetail() {
                       <div className="flex-1 pb-4">
                         <p className="text-sm font-medium">{item.description}</p>
                         <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
+                          <span className="font-medium text-foreground">
+                            {(item as any).performer_name || "System"}
+                          </span>
+                          <span>•</span>
                           <span>{format(new Date(item.performed_at), "dd MMM yyyy, HH:mm", { locale: id })}</span>
                         </div>
                         {item.new_status && (
