@@ -18,6 +18,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useBranches, useComplaintCategories, useSubCategories, useFuelTypes, useTransmissionTypes, useCarBrands } from "@/hooks/useMasterData";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ticketFormSchema } from "@/lib/validations";
+import { TICKET_STATUSES } from "@/lib/constants";
+
 
 interface CarModel {
   id: string;
@@ -69,7 +71,7 @@ export default function EditTicket() {
         .select("*")
         .eq("id", ticketId)
         .maybeSingle();
-      
+
       if (error) throw error;
       return data;
     },
@@ -170,7 +172,7 @@ export default function EditTicket() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
+
     // Validate form data
     const validationData = {
       customerName: customerName,
@@ -202,8 +204,40 @@ export default function EditTicket() {
       });
       return;
     }
-    
+
     updateComplaintMutation.mutate();
+  };
+
+  const handleReactivate = async () => {
+    try {
+      if (!user || !ticketId) throw new Error("User not authenticated or ticket ID missing");
+
+      const { error } = await supabase
+        .from("complaints")
+        // @ts-ignore
+        .update({
+          status: TICKET_STATUSES.NEW,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", ticketId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Tiket Diaktifkan Kembali",
+        description: "Status tiket telah diubah menjadi Baru",
+      });
+
+      queryClient.invalidateQueries({ queryKey: ["complaints"] });
+      queryClient.invalidateQueries({ queryKey: ["complaint", ticketId] });
+      queryClient.invalidateQueries({ queryKey: ["complaint-stats"] });
+    } catch (error: any) {
+      toast({
+        title: "Gagal Mengaktifkan Tiket",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   };
 
   const years = Array.from({ length: 30 }, (_, i) => new Date().getFullYear() - i);
@@ -267,33 +301,33 @@ export default function EditTicket() {
           <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="customerName">Nama Pelanggan *</Label>
-              <Input 
-                id="customerName" 
+              <Input
+                id="customerName"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="Masukkan nama lengkap" 
-                required 
+                placeholder="Masukkan nama lengkap"
+                required
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="customerPhone">Nomor Telepon *</Label>
-              <Input 
-                id="customerPhone" 
-                type="tel" 
+              <Input
+                id="customerPhone"
+                type="tel"
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="08xxxxxxxxxx" 
-                required 
+                placeholder="08xxxxxxxxxx"
+                required
               />
             </div>
             <div className="space-y-2 md:col-span-2">
               <Label htmlFor="customerAddress">Alamat</Label>
-              <Textarea 
-                id="customerAddress" 
+              <Textarea
+                id="customerAddress"
                 value={customerAddress}
                 onChange={(e) => setCustomerAddress(e.target.value)}
-                placeholder="Masukkan alamat lengkap" 
-                rows={2} 
+                placeholder="Masukkan alamat lengkap"
+                rows={2}
               />
             </div>
           </CardContent>
@@ -349,19 +383,19 @@ export default function EditTicket() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="plateNumber">Nomor Polisi *</Label>
-              <Input 
-                id="plateNumber" 
+              <Input
+                id="plateNumber"
                 value={plateNumber}
                 onChange={(e) => setPlateNumber(e.target.value.toUpperCase())}
-                placeholder="B 1234 ABC" 
-                required 
+                placeholder="B 1234 ABC"
+                required
                 className="uppercase"
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="vin">Nomor Rangka (VIN)</Label>
-              <Input 
-                id="vin" 
+              <Input
+                id="vin"
                 value={vin}
                 onChange={(e) => setVin(e.target.value.toUpperCase())}
                 placeholder="MHFM1BA3J1K123456"
@@ -370,13 +404,13 @@ export default function EditTicket() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="odometer">Odometer (KM) *</Label>
-              <Input 
-                id="odometer" 
-                type="number" 
+              <Input
+                id="odometer"
+                type="number"
                 value={odometer}
                 onChange={(e) => setOdometer(e.target.value)}
-                placeholder="45000" 
-                required 
+                placeholder="45000"
+                required
               />
             </div>
             <div className="space-y-2">
@@ -437,8 +471,8 @@ export default function EditTicket() {
             </div>
             <div className="space-y-2 md:col-span-3">
               <Label htmlFor="lastServiceItems">Item Servis Terakhir</Label>
-              <Textarea 
-                id="lastServiceItems" 
+              <Textarea
+                id="lastServiceItems"
                 value={lastServiceItems}
                 onChange={(e) => setLastServiceItems(e.target.value)}
                 placeholder="Contoh: Ganti oli, tune up, ganti filter udara..."
@@ -498,8 +532,8 @@ export default function EditTicket() {
             </div>
             <div className="space-y-2 md:col-span-2">
               <Label htmlFor="description">Deskripsi Komplain *</Label>
-              <Textarea 
-                id="description" 
+              <Textarea
+                id="description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Jelaskan detail keluhan pelanggan..."
@@ -514,13 +548,25 @@ export default function EditTicket() {
         <div className="flex flex-col sm:flex-row justify-between gap-4">
           <div>
             {(ticket.status === "repair_completed" || ticket.status === "awaiting_report") && (
-              <Button 
-                type="button" 
+              <Button
+                type="button"
                 variant="secondary"
                 onClick={() => navigate(`/tickets/${ticketId}/technical-report`)}
               >
                 <ClipboardList className="w-4 h-4 mr-2" />
                 Buat Laporan Teknik
+              </Button>
+            )}
+
+            {ticket.status === "cancelled" && (
+              <Button
+                type="button"
+                variant="secondary"
+                className="bg-green-100 text-green-700 hover:bg-green-200"
+                onClick={handleReactivate}
+              >
+                <ClipboardList className="w-4 h-4 mr-2" />
+                Aktifkan Kembali
               </Button>
             )}
           </div>
