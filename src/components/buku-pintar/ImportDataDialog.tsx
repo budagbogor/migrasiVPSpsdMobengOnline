@@ -23,7 +23,7 @@ interface ImportRow {
         model: string;
         variant: VehicleVariant;
     };
-    raw: any;
+    raw: Record<string, unknown>;
 }
 
 const TEMPLATE_COLUMNS = [
@@ -81,6 +81,7 @@ export function ImportDataDialog({ onImport }: ImportDataDialogProps) {
             const ws = wb.Sheets[wb.SheetNames[0]];
             const jsonData = utils.sheet_to_json(ws, { defval: "" });
 
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const processed: ImportRow[] = jsonData.map((row: any) => {
                 try {
                     // Validasi Dasar
@@ -277,10 +278,10 @@ export function ImportDataDialog({ onImport }: ImportDataDialogProps) {
                                                         : <AlertCircle className="w-4 h-4 text-red-500" />
                                                     }
                                                 </TableCell>
-                                                <TableCell>{row.raw["Merek"]}</TableCell>
-                                                <TableCell>{row.raw["Model"]}</TableCell>
-                                                <TableCell>{row.raw["Varian"]}</TableCell>
-                                                <TableCell>{row.raw["Tahun Mulai"]}</TableCell>
+                                                <TableCell>{row.raw["Merek"] as React.ReactNode}</TableCell>
+                                                <TableCell>{row.raw["Model"] as React.ReactNode}</TableCell>
+                                                <TableCell>{row.raw["Varian"] as React.ReactNode}</TableCell>
+                                                <TableCell>{row.raw["Tahun Mulai"] as React.ReactNode}</TableCell>
                                                 <TableCell className="text-xs text-muted-foreground">
                                                     {row.message}
                                                 </TableCell>

@@ -77,6 +77,7 @@ export function ImportTireDataDialog({ open, onOpenChange, brands: initialBrands
             const data = await file.arrayBuffer();
             const workbook = XLSX.read(data);
             const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const jsonData = XLSX.utils.sheet_to_json(worksheet) as any[];
 
             if (jsonData.length === 0) {
@@ -123,15 +124,15 @@ export function ImportTireDataDialog({ open, onOpenChange, brands: initialBrands
                             const newBrand = await tireService.createBrand({
                                 name: brandName,
                                 country: country,
-                                tier: (tier as any) || "mid",
+                                tier: (tier as TireBrand["tier"]) || "mid",
                                 logo: "🛞",
                                 description: `Imported ${brandName}`
                             });
-                            brand = { ...newBrand as any, id: newBrand.id }; // cast to ensure type match
+                            brand = { ...newBrand, id: newBrand.id } as TireBrand;
                             currentBrands.push(brand!);
-                        } catch (err: any) {
-                            // Handle race condition if brand created by another row
-                            if (err.code === '23505') { // Unique violation
+                        } catch (err: unknown) {
+                            const error = err as { code?: string };
+                            if (error.code === '23505') { // Unique violation
                                 const refreshedBrands = await tireService.getBrands();
                                 brand = refreshedBrands.find(b => b.name.toLowerCase() === brandName.toLowerCase());
                                 if (brand) currentBrands = refreshedBrands;
@@ -198,9 +199,10 @@ export function ImportTireDataDialog({ open, onOpenChange, brands: initialBrands
                     }
 
                     successCount++;
-                } catch (error: any) {
+                } catch (error: unknown) {
+                    const msg = error instanceof Error ? error.message : String(error);
                     console.error(`Error row ${rowNum}:`, error);
-                    errors.push(`Baris ${rowNum}: ${error.message}`);
+                    errors.push(`Baris ${rowNum}: ${msg}`);
                     errorCount++;
                 }
             }
@@ -223,11 +225,12 @@ export function ImportTireDataDialog({ open, onOpenChange, brands: initialBrands
                 onOpenChange(false);
                 setFile(null);
             }
-        } catch (error: any) {
+        } catch (error: unknown) {
+            const msg = error instanceof Error ? error.message : String(error);
             console.error("Import error:", error);
             toast({
                 title: "Fatal Error",
-                description: "Gagal memproses file: " + error.message,
+                description: "Gagal memproses file: " + msg,
                 variant: "destructive",
             });
         } finally {

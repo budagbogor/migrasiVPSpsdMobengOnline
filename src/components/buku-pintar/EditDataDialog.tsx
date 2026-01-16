@@ -273,7 +273,7 @@ export function EditDataDialog({ vehicle, variant, onUpdate }: EditDataDialogPro
             ...variant,
             name: variantName,
             transmission: (transmission as "AT" | "MT" | "CVT" | "DCT" | "Manual" | "Automatic") || variant.transmission,
-            engine_type: engineType as any || variant.engine_type,
+            engine_type: engineType as VehicleVariant["engine_type"] || variant.engine_type,
             year_start: yearStart ? Number(yearStart) : variant.year_start,
             year_end: yearEnd ? Number(yearEnd) : variant.year_end,
             engine_code: engineCode || variant.engine_code,

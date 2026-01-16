@@ -127,7 +127,7 @@ export function AddDataDialog({ brands, onAdd }: AddDataDialogProps) {
             id: crypto.randomUUID(),
             name: variantName,
             transmission: (transmission as "AT" | "MT" | "CVT" | "DCT" | "Manual" | "Automatic") || "AT",
-            engine_type: engineType as any,
+            engine_type: engineType as VehicleVariant["engine_type"],
             year_start: yearStart ? Number(yearStart) : undefined,
             year_end: yearEnd ? Number(yearEnd) : undefined,
             engine_code: engineCode || "N/A",
@@ -171,7 +171,7 @@ export function AddDataDialog({ brands, onAdd }: AddDataDialogProps) {
                     ...(partBensinFilter ? [{ category: "Filter Bensin" as const, name: "Fuel Filter (Bensin)", part_number: partBensinFilter, compatible_brands: partBensinFilterBrands ? partBensinFilterBrands.split(",").map(b => b.trim()) : undefined, replacement_interval_km: Number(partBensinFilterInterval) || undefined }] : []),
                 ],
                 tires: tireSize ? [{
-                    location: tireLocation as any,
+                    location: tireLocation as "Depan & Belakang" | "Depan" | "Belakang",
                     size: tireSize,
                     pressure_psi_front: Number(tirePressureFront) || undefined,
                     pressure_psi_rear: Number(tirePressureRear) || undefined,

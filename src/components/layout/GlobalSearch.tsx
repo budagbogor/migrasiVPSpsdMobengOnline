@@ -53,8 +53,8 @@ export function GlobalSearch() {
                 brand: v.brand,
                 model: v.model,
                 variant: varData.name,
-                year: \`\${v.year_start}\${v.year_end ? ' - ' + v.year_end : ' - Sekarang'}\`,
-                fullName: \`\${v.brand} \${v.model} \${varData.name}\`
+                year: `${v.year_start}${v.year_end ? ' - ' + v.year_end : ' - Sekarang'}`,
+                fullName: `${v.brand} ${v.model} ${varData.name}`
             }))
         );
     }, [vehicles]);
@@ -74,7 +74,9 @@ export function GlobalSearch() {
                 </kbd>
             </Button>
             <CommandDialog open={open} onOpenChange={setOpen}>
-                    
+                <CommandInput placeholder="Ketik untuk mencari..." />
+                <CommandList>
+                    <CommandEmpty>Tidak ada hasil ditemukan.</CommandEmpty>
                     <CommandSeparator />
 
                     {searchableVehicles && searchableVehicles.length > 0 && (
@@ -97,7 +99,7 @@ export function GlobalSearch() {
                         </CommandGroup>
                     )}
                 </CommandList>
-            </CommandDialog>
+            </CommandDialog >
         </>
     );
 }

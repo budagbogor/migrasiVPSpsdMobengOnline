@@ -290,6 +290,8 @@ Deno.serve(async (req) => {
        - Error: { "error": "Description" }
 
     4. **Safety & Syntax**:
+       - **UUIDs**: All referencing columns (brand_id, model_id, etc.) are UUIDs. DO NOT use strings like 'Toyota'. Use subqueries: \`brand_id = (SELECT id FROM car_brands WHERE name ILIKE '%Toyota%' LIMIT 1)\`.
+       - **NO SEMICOLONS**: Do not end the SQL query with a semicolon.
        - Do not DROP TABLES.
        - Use discriminators (ILIKE) for searching text.
        - **NO TRAILING COMMAS** in INSERT VALUES lists or SELECT lists.
@@ -416,7 +418,7 @@ Deno.serve(async (req) => {
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                model: "kwaipilot/kat-coder-pro:free",
+                model: "google/gemma-3-27b-it:free", // Switched to Gemma 3 for reliability
                 messages: [
                     { role: "system", content: "You are a friendly and helpful AI assistant for Mobeng. When presenting Database Results, do so naturally and in a conversational tone. You can use lists, but introduce them nicely. Do not be robotic or overly terse. If the Database Results are empty or contain '[]', answer the User Question using your own general knowledge. If answering from general knowledge, mention politely that this is general info, e.g. 'Data spesifik tidak ada di database kami, tapi secara umum...'." },
                     { role: "user", content: `User Question: ${messages[messages.length - 1].content}\n\nDatabase Results: ${JSON.stringify(result)}` }
