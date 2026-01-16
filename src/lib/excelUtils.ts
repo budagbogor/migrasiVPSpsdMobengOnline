@@ -1,5 +1,5 @@
 import * as XLSX from "xlsx";
-import { saveAs } from "file-saver";
+import * as FileSaver from "file-saver";
 
 /**
  * Downloads an Excel workbook with a specified filename.
@@ -16,9 +16,9 @@ export const downloadExcel = (workbook: XLSX.WorkBook, filename: string) => {
         const blob = new Blob([wbout], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 
         // Use file-saver to save the file
-        saveAs(blob, filename);
+        FileSaver.saveAs(blob, filename);
 
-        console.log(`Download initiated for: ${filename}`);
+        console.log(`[v2-filesaver] Download initiated for: ${filename}`);
     } catch (error) {
         console.error("Critical error during Excel download:", error);
     }

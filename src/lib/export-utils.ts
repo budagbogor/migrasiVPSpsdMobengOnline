@@ -1,4 +1,4 @@
-import { saveAs } from "file-saver";
+import * as FileSaver from "file-saver";
 import { Vehicle, RecommendedPart } from "@/types/buku-pintar";
 
 export function exportToCSV(vehicles: Vehicle[]) {
@@ -96,5 +96,5 @@ export function exportToCSV(vehicles: Vehicle[]) {
 
     // Use file-saver to save the file
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    saveAs(blob, `buku_pintar_export_${new Date().toISOString().split('T')[0]}.csv`);
+    FileSaver.saveAs(blob, `buku_pintar_export_${new Date().toISOString().split('T')[0]}.csv`);
 }
