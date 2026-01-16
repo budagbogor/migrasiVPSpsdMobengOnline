@@ -95,6 +95,7 @@ export function exportToCSV(vehicles: Vehicle[]) {
     const csvContent = [headers.join(","), ...rows].join("\n");
 
     // Use file-saver to save the file
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    // Force octet-stream to ensure browser treats it as a download
+    const blob = new Blob([csvContent], { type: "application/octet-stream" });
     FileSaver.saveAs(blob, `buku_pintar_export_${new Date().toISOString().split('T')[0]}.csv`);
 }

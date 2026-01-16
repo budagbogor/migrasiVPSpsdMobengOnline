@@ -13,7 +13,8 @@ export const downloadExcel = (workbook: XLSX.WorkBook, filename: string) => {
         const wbout = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
 
         // Create Blob
-        const blob = new Blob([wbout], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        // Force octet-stream to ensure browser treats it as a download and respects filename
+        const blob = new Blob([wbout], { type: "application/octet-stream" });
 
         // Use file-saver to save the file
         FileSaver.saveAs(blob, filename);
