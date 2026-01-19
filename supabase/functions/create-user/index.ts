@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    
+
     const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
       auth: {
         autoRefreshToken: false,
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
 
     const token = authHeader.replace("Bearer ", "");
     const { data: { user: requestingUser }, error: authError } = await supabaseAdmin.auth.getUser(token);
-    
+
     if (authError || !requestingUser) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
 
     if (!email || !nik || !name) {
       return new Response(JSON.stringify({ error: "Email, NIK, and name are required" }), {
-        status: 400,
+        status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -71,19 +71,19 @@ Deno.serve(async (req) => {
       const numbers = '23456789';
       const symbols = '!@#$%&*';
       const allChars = lowercase + uppercase + numbers + symbols;
-      
+
       // Ensure at least one of each type
       let password = '';
       password += lowercase[Math.floor(Math.random() * lowercase.length)];
       password += uppercase[Math.floor(Math.random() * uppercase.length)];
       password += numbers[Math.floor(Math.random() * numbers.length)];
       password += symbols[Math.floor(Math.random() * symbols.length)];
-      
+
       // Fill the rest randomly
       for (let i = 4; i < 12; i++) {
         password += allChars[Math.floor(Math.random() * allChars.length)];
       }
-      
+
       // Shuffle the password
       return password.split('').sort(() => Math.random() - 0.5).join('');
     };
@@ -95,23 +95,17 @@ Deno.serve(async (req) => {
       email,
       password: temporaryPassword,
       email_confirm: true,
-      user_metadata: { name, nik },
+      user_metadata: { name, nik, branch },
     });
 
     if (createError) {
       return new Response(JSON.stringify({ error: createError.message }), {
-        status: 400,
+        status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     const userId = authData.user.id;
-
-    // Update the profile with additional info
-    await supabaseAdmin
-      .from("profiles")
-      .update({ nik, branch })
-      .eq("id", userId);
 
     // Update user role if not staff (default is staff from trigger)
     if (role && role !== "staff") {
@@ -120,18 +114,6 @@ Deno.serve(async (req) => {
         .update({ role })
         .eq("user_id", userId);
     }
-
-    // Insert into app_users table
-    await supabaseAdmin
-      .from("app_users")
-      .insert({
-        id: userId,
-        nik,
-        name,
-        email,
-        role: role || "staff",
-        branch,
-      });
 
     return new Response(JSON.stringify({ success: true, userId, temporaryPassword }), {
       status: 200,

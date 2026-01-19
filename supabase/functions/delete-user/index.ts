@@ -126,7 +126,7 @@ Deno.serve(async (req) => {
     if (authDeleteError) {
       console.error("Error deleting auth user:", authDeleteError);
       return new Response(JSON.stringify({ error: authDeleteError.message }), {
-        status: 400,
+        status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
