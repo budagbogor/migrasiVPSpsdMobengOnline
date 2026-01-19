@@ -33,10 +33,21 @@ import { cn } from "@/lib/utils";
 import { CategoryDialog } from '@/components/master-data/CategoryDialog';
 import { SubCategoryDialog } from '@/components/master-data/SubCategoryDialog';
 
+interface Category {
+    id: string;
+    name: string;
+}
+
+interface SubCategory {
+    id: string;
+    name: string;
+    category_id: string | null;
+}
+
 interface ComplaintFormProps {
     onSubmit: (complaint: Omit<SocialComplaint, 'id' | 'created_at'>) => void;
-    categories: string[];
-    subCategories: string[];
+    categories: Category[];
+    subCategories: SubCategory[];
     branches: string[];
     channels: string[];
     onAddChannel: (name: string) => Promise<boolean>;
@@ -64,6 +75,12 @@ export function ComplaintForm({
         branch: '',
         contact_status: 'Belum Dicoba' as 'Sulit Dihubungi' | 'Berhasil Dihubungi' | 'Belum Dicoba',
     });
+
+    // Filter sub-categories based on selected category
+    const selectedCategoryObj = categories.find(c => c.name === formData.complain_category);
+    const filteredSubCategories = subCategories.filter(
+        (sub) => !sub.category_id || (selectedCategoryObj && sub.category_id === selectedCategoryObj.id)
+    );
 
     // Date & Time State
     const [date, setDate] = useState<Date | undefined>(new Date());
@@ -308,7 +325,7 @@ export function ComplaintForm({
                             <Select
                                 value={formData.complain_category}
                                 onValueChange={(value) =>
-                                    setFormData({ ...formData, complain_category: value })
+                                    setFormData({ ...formData, complain_category: value, sub_category: '' })
                                 }
                             >
                                 <SelectTrigger className="w-full">
@@ -316,8 +333,8 @@ export function ComplaintForm({
                                 </SelectTrigger>
                                 <SelectContent>
                                     {categories.map((cat) => (
-                                        <SelectItem key={cat} value={cat}>
-                                            {cat}
+                                        <SelectItem key={cat.id} value={cat.name}>
+                                            {cat.name}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
@@ -340,14 +357,15 @@ export function ComplaintForm({
                                 onValueChange={(value) =>
                                     setFormData({ ...formData, sub_category: value })
                                 }
+                                disabled={!formData.complain_category}
                             >
                                 <SelectTrigger className="w-full">
-                                    <SelectValue placeholder="Pilih sub kategori" />
+                                    <SelectValue placeholder={formData.complain_category ? "Pilih sub kategori" : "Pilih kategori terlebih dahulu"} />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {subCategories.map((sub) => (
-                                        <SelectItem key={sub} value={sub}>
-                                            {sub}
+                                    {filteredSubCategories.map((sub) => (
+                                        <SelectItem key={sub.id} value={sub.name}>
+                                            {sub.name}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>

@@ -9,12 +9,12 @@ export function useSocialComplaints() {
     const [complaints, setComplaints] = useState<SocialComplaint[]>([]);
     const [loading, setLoading] = useState(true);
 
-    // Use Master Data Hooks
-    const { data: categoryData } = useComplaintCategories();
-    const categories = categoryData?.map(c => c.name) || [];
+    // Use Master Data Hooks - return full objects for filtering capability
+    const { data: categoryData = [] } = useComplaintCategories();
+    const categories = categoryData;
 
-    const { data: subCategoryData } = useSubCategories();
-    const subCategories = subCategoryData?.map(c => c.name) || [];
+    const { data: subCategoryData = [] } = useSubCategories();
+    const subCategories = subCategoryData;
 
     const { data: branchData } = useBranches();
     const branches = branchData?.map(b => b.name) || [];
