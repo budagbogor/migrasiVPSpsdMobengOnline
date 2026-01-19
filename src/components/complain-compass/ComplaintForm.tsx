@@ -154,7 +154,7 @@ export function ComplaintForm({
             <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="space-y-2">
-                        <Label htmlFor="channel">Channel Media Sosial</Label>
+                        <Label>Channel Media Sosial</Label>
                         <div className="flex gap-2">
                             <Select
                                 value={formData.channel}
@@ -203,7 +203,7 @@ export function ComplaintForm({
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="branch">Cabang yang Dicomplain</Label>
+                        <Label>Cabang yang Dicomplain</Label>
                         <Select
                             value={formData.branch}
                             onValueChange={(value) =>
@@ -224,7 +224,7 @@ export function ComplaintForm({
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="contact_status">Status Kontak Pelanggan</Label>
+                        <Label>Status Kontak Pelanggan</Label>
                         <Select
                             value={formData.contact_status}
                             onValueChange={(value: 'Belum Dicoba' | 'Berhasil Dihubungi' | 'Sulit Dihubungi') =>
@@ -320,7 +320,7 @@ export function ComplaintForm({
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="category">Kategori Complain</Label>
+                        <Label>Kategori Complain</Label>
                         <div className="flex gap-2">
                             <Select
                                 value={formData.complain_category}
@@ -350,7 +350,7 @@ export function ComplaintForm({
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="sub_category">Sub Kategori</Label>
+                        <Label>Sub Kategori</Label>
                         <div className="flex gap-2">
                             <Select
                                 value={formData.sub_category}
@@ -381,7 +381,7 @@ export function ComplaintForm({
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="viral_risk">Potensi Risiko</Label>
+                        <Label>Potensi Risiko</Label>
                         <Select
                             value={formData.viral_risk}
                             onValueChange={(value: 'Normal' | 'Potensi Viral') =>
