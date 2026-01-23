@@ -27,7 +27,8 @@ import {
   Timer,
   History,
   Eye,
-  Pencil
+  Pencil,
+  Image as ImageIcon
 } from "lucide-react";
 import { format, differenceInDays, differenceInHours, differenceInMinutes } from "date-fns";
 import { id } from "date-fns/locale";
@@ -444,6 +445,53 @@ export default function TicketDetail() {
                 <p className="text-muted-foreground text-sm mb-2">Deskripsi</p>
                 <p className="text-sm bg-muted/50 p-4 rounded-lg">{ticket.description}</p>
               </div>
+
+              {/* Attachments */}
+              {ticket.attachments && ticket.attachments.length > 0 && (
+                <div>
+                  <p className="text-muted-foreground text-sm mb-2">Lampiran ({ticket.attachments.length})</p>
+                  <div className="grid grid-cols-3 gap-3">
+                    {ticket.attachments.map((url, index) => {
+                      const isVideo = url.includes('.mp4') || url.includes('.webm') || url.includes('.mov');
+                      return (
+                        <a
+                          key={index}
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="relative group rounded-lg overflow-hidden border bg-muted aspect-video hover:border-primary transition-colors"
+                        >
+                          {isVideo ? (
+                            <div className="w-full h-full flex items-center justify-center bg-muted">
+                              <video
+                                src={url}
+                                className="w-full h-full object-cover"
+                              />
+                              <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">
+                                <Eye className="w-8 h-8 text-white" />
+                              </div>
+                            </div>
+                          ) : (
+                            <>
+                              <img
+                                src={url}
+                                alt={`Lampiran ${index + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+                              <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/20 transition-colors opacity-0 group-hover:opacity-100">
+                                <Eye className="w-8 h-8 text-white" />
+                              </div>
+                            </>
+                          )}
+                          <div className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-black/60 text-white text-xs rounded">
+                            {isVideo ? 'Video' : 'Foto'} {index + 1}
+                          </div>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
 
