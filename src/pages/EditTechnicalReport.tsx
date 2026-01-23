@@ -16,6 +16,9 @@ import { id } from "date-fns/locale";
 import { useState, useEffect } from "react";
 import { z } from "zod";
 import { MediaUpload, MediaFile } from "@/components/MediaUpload";
+import { useReactToPrint } from "react-to-print";
+import { FPKPrint } from "@/components/reports/FPKPrint";
+import { useRef } from "react";
 
 const technicalReportSchema = z.object({
   damageAnalysis: z.string().min(1, "Analisa kerusakan wajib diisi").max(5000),
@@ -46,6 +49,13 @@ export default function EditTechnicalReport() {
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const componentRef = useRef<HTMLDivElement>(null);
+
+  const handlePrint = useReactToPrint({
+    contentRef: componentRef,
+    documentTitle: `FPK-${ticketId}`,
+  });
 
   // Fetch ticket data from Supabase
   const { data: ticket, isLoading: ticketLoading } = useQuery({
@@ -234,14 +244,29 @@ export default function EditTechnicalReport() {
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
-          <ArrowLeft className="w-5 h-5" />
-        </Button>
-        <div>
-          <h1 className="text-2xl font-bold">Edit Laporan Teknik</h1>
-          <p className="text-muted-foreground">Tiket: {ticket.ticket_number}</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold">Edit Laporan Teknik</h1>
+            <p className="text-muted-foreground">Tiket: {ticket.ticket_number}</p>
+          </div>
         </div>
+        <Button variant="outline" onClick={() => handlePrint()}>
+          <FileText className="w-4 h-4 mr-2" />
+          Cetak FPK
+        </Button>
+      </div>
+
+      {/* Print Component (Hidden) */}
+      <div className="hidden">
+        <FPKPrint
+          ref={componentRef}
+          ticket={ticket}
+          technicalReport={existingReport}
+        />
       </div>
 
       {/* Ticket Summary Cards */}
