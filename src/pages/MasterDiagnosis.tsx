@@ -39,7 +39,7 @@ import { generateDiagnosis, transcribeAudio } from '@/services/geminiService';
 import { CAR_DATABASE } from '@/data/carDatabase';
 
 const MasterDiagnosis: React.FC = () => {
-  const [view, setView] = useState<'main' | 'history'>('main');
+  const [view, setView] = useState<'main' | 'history' | 'alt'>('main');
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -332,15 +332,16 @@ const MasterDiagnosis: React.FC = () => {
             <p className="text-sm text-slate-500 mt-1">Sistem Diagnosis Otomotif Berbasis AI</p>
           </div>
           <div className="flex items-center gap-3">
-            <a
-              href="https://master-diagnosis-970230302171.us-west1.run.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all"
+            <button
+              onClick={() => setView(view === 'alt' ? 'main' : 'alt')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm transition-all ${view === 'alt'
+                ? 'bg-[#0071BC]/10 text-[#0071BC]'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                }`}
             >
-              <ExternalLink size={16} />
-              Alt Master Diagnosis
-            </a>
+              {view === 'alt' ? <ArrowLeft size={16} /> : <ExternalLink size={16} />}
+              {view === 'alt' ? 'Kembali' : 'Alt Master Diagnosis'}
+            </button>
             <button
               onClick={() => setView(view === 'history' ? 'main' : 'history')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm transition-all ${view === 'history'
@@ -353,7 +354,18 @@ const MasterDiagnosis: React.FC = () => {
             </button>
           </div>
         </div>
-        {view === 'history' ? (
+        {view === 'alt' ? (
+          <div className="w-full h-[800px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm animate-in fade-in zoom-in duration-300 bg-white">
+            <div className="w-full h-full relative">
+              <iframe
+                src="https://master-diagnosis-970230302171.us-west1.run.app/"
+                className="w-full h-full border-0"
+                title="Alt Master Diagnosis"
+                allow="microphone; camera; geolocation"
+              />
+            </div>
+          </div>
+        ) : view === 'history' ? (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
             <h2 className="text-2xl font-bold text-slate-800">Riwayat Diagnosa</h2>
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
