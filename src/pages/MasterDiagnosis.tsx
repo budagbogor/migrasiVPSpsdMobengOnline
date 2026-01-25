@@ -350,7 +350,7 @@ const MasterDiagnosis: React.FC = () => {
                 }`}
             >
               {view === 'alt2' ? <ArrowLeft size={16} /> : <ExternalLink size={16} />}
-              {view === 'alt2' ? 'Kembali' : 'Alt 2 Master Diagnosis'}
+              {view === 'alt2' ? 'Kembali' : 'Mechanic Co-Pilot'}
             </button>
             <button
               onClick={() => setView(view === 'history' ? 'main' : 'history')}
@@ -381,7 +381,7 @@ const MasterDiagnosis: React.FC = () => {
               <iframe
                 src="https://mechanic-co-pilot-super-app-529425930506.us-west1.run.app"
                 className="w-full h-full border-0"
-                title="Alt 2 Master Diagnosis"
+                title="Mechanic Co-Pilot"
                 allow="microphone; camera; geolocation"
               />
             </div>
