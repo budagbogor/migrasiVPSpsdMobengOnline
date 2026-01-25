@@ -877,6 +877,8 @@ const MasterDiagnosis: React.FC = () => {
                     <li className="flex gap-2"><span className="text-[#0071BC] font-bold">3.</span> Isi Parameter Tajam (Suhu, Kondisi) untuk membantu AI melakukan eliminasi penyebab.</li>
                     <li className="flex gap-2"><span className="text-[#0071BC] font-bold">4.</span> Klik ikon <BookOpen size={12} /> di samping model untuk akses cepat dokumen teknis.</li>
                     <li className="flex gap-2"><span className="text-[#0071BC] font-bold">5.</span> Jika hasil diagnosis error/mock/basic mode, gunakan tombol "Alt Master Diagnosis" yang berada di atas halaman ini.</li>
+                    <li className="flex gap-2"><span className="text-[#0071BC] font-bold">6.</span> Anda bisa gunakan menu Mechanic Co-Pilot untuk memberikan panduan semua pekerjaan, cukup masukan data kendaraan, tahun dan jenis masalah atau pekerjaannya.</li>
+                    <li className="flex gap-2"><span className="text-[#0071BC] font-bold">7.</span> untuk penjelasan lebih lanjut mengenai menu master diagnosis dapat menghubungi PSD (Hendrawan).</li>
                   </ul>
                 </div>
               </div>
@@ -885,7 +887,7 @@ const MasterDiagnosis: React.FC = () => {
         )}
 
       </div>
-    </div>
+    </div >
   );
 };
 
