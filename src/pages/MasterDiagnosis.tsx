@@ -379,7 +379,7 @@ const MasterDiagnosis: React.FC = () => {
           <div className="w-full h-[800px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm animate-in fade-in zoom-in duration-300 bg-white">
             <div className="w-full h-full relative">
               <iframe
-                src="https://mechanic-co-pilot-super-app-966265344874.us-west1.run.app"
+                src="https://mechanic-co-pilot-super-app-970230302171.us-west1.run.app"
                 className="w-full h-full border-0"
                 title="Mechanic Co-Pilot"
                 allow="microphone; camera; geolocation"
