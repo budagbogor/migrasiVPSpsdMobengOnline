@@ -39,7 +39,7 @@ import { generateDiagnosis, transcribeAudio } from '@/services/geminiService';
 import { CAR_DATABASE } from '@/data/carDatabase';
 
 const MasterDiagnosis: React.FC = () => {
-  const [view, setView] = useState<'main' | 'history' | 'alt'>('main');
+  const [view, setView] = useState<'main' | 'history' | 'alt' | 'alt2'>('main');
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -343,6 +343,16 @@ const MasterDiagnosis: React.FC = () => {
               {view === 'alt' ? 'Kembali' : 'Alt Master Diagnosis'}
             </button>
             <button
+              onClick={() => setView(view === 'alt2' ? 'main' : 'alt2')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm transition-all ${view === 'alt2'
+                ? 'bg-[#0071BC]/10 text-[#0071BC]'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                }`}
+            >
+              {view === 'alt2' ? <ArrowLeft size={16} /> : <ExternalLink size={16} />}
+              {view === 'alt2' ? 'Kembali' : 'Alt 2 Master Diagnosis'}
+            </button>
+            <button
               onClick={() => setView(view === 'history' ? 'main' : 'history')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm transition-all ${view === 'history'
                 ? 'bg-[#0071BC]/10 text-[#0071BC]'
@@ -361,6 +371,17 @@ const MasterDiagnosis: React.FC = () => {
                 src="https://master-diagnosis-970230302171.us-west1.run.app/"
                 className="w-full h-full border-0"
                 title="Alt Master Diagnosis"
+                allow="microphone; camera; geolocation"
+              />
+            </div>
+          </div>
+        ) : view === 'alt2' ? (
+          <div className="w-full h-[800px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm animate-in fade-in zoom-in duration-300 bg-white">
+            <div className="w-full h-full relative">
+              <iframe
+                src="https://mechanic-co-pilot-super-app-529425930506.us-west1.run.app"
+                className="w-full h-full border-0"
+                title="Alt 2 Master Diagnosis"
                 allow="microphone; camera; geolocation"
               />
             </div>
