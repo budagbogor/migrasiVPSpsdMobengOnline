@@ -333,7 +333,7 @@ const MasterDiagnosis: React.FC = () => {
           </div>
           <div className="flex items-center gap-3">
             <a
-              href="https://aistudio.google.com/apps/drive/1MT6rrXGrnTmuy0wLSibKtosuKVoqlwtt?fullscreenApplet=true"
+              href="https://master-diagnosis-970230302171.us-west1.run.app/"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all"
